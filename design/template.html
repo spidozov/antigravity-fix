@@ -1,27 +1,28 @@
 <!doctype html>
-<html lang="en">
+<html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>Antigravity Fix · ClosedAI × MDViewer template</title>
+<title>ClosedAI · дизайн-шаблон слайда 1600×900</title>
 <!--
-  Antigravity Fix design template
-  ================================
+  ClosedAI design template
+  ========================
   Base: MDViewer graphite glass (Liquid Graphite Glass, R >= G >= B, no blue tint).
-  Brand: ClosedAI (amber #d48f3a, ClosedAI Text Bold Italic for display headings,
-         Onest for text, ClosedAI mark and Telegram links in the footer).
+  Brand: ClosedAI (amber #d48f3a, ClosedAI Text Bold Italic 1.004 for display
+         headings and numbers, Onest 400-700 for text, ClosedAI mark in the header
+         and footer, Telegram links @closedai_news / @closed_aibot).
   Canvas: 1600 x 900 px. Open in a browser and screenshot at 100% scale,
-          or copy sections into a new slide and replace the text.
+          or copy a section into a new slide and replace the text.
 
   Placeholders you normally change:
-    .brand-ver         version
-    .top-pills         build / platform pills
+    .brand-ver         template label or version
+    .top-pills         format / theme / font pills
     .kicker            small amber label
     h1.title           2-line display heading (ClosedAI Text)
     .subtitle          one or two sentences (Onest)
     .stats .stat       four stat tiles
-    .terminal          command output mock
+    .terminal          command or code mock
     .features .feat    four feature bullets
-    .footer            GitHub link + ClosedAI credit + right tagline
+    .footer            left label + ClosedAI credit + right tagline
 -->
 <style>
 /* ------------------------------------------------------------------ fonts */
@@ -124,17 +125,15 @@ body {
 .brand-mark {
   width: 46px; height: 46px; border-radius: 13px;
   display: flex; align-items: center; justify-content: center;
-  background: linear-gradient(145deg, var(--amber-hi), var(--amber));
-  color: #0b0b0a;
-  font-family: var(--font-display);
-  font-size: 24px;
-  line-height: 1;
-  padding-top: 3px;
+  background: var(--surface-1);
+  border: 1px solid var(--surface-3);
 }
+.brand-mark img { width: 30px; height: 30px; object-fit: contain; }
 .brand-name {
   font-family: var(--font-display);
-  font-size: 24px;
-  letter-spacing: 0.01em;
+  font-size: 26px;
+  line-height: 1;
+  letter-spacing: 0.005em;
   color: var(--tx);
 }
 .brand-ver {
@@ -291,7 +290,7 @@ h1.title .accent { color: var(--amber-hi); }
 .feat .t { font-size: 16px; font-weight: 700; color: var(--tx); }
 .feat .d { margin-top: 3px; font-size: 14px; line-height: 1.4; color: var(--muted); }
 
-/* ------------------------------------------------------------------ reusable grid cards (pipeline / safety / chips) */
+/* ------------------------------------------------------------------ reusable grid cards */
 .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 26px; }
 .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 26px; }
 .info-card { padding: 22px 24px; }
@@ -306,7 +305,7 @@ h1.title .accent { color: var(--amber-hi); }
 .info-card p { margin-top: 10px; font-size: 14px; line-height: 1.44; color: var(--muted); }
 .info-card .code { margin-top: 16px; font-family: var(--font-mono); font-size: 13px; color: var(--tx-2); }
 
-/* bars (categories slide) */
+/* bars (chart slide) */
 .bars { display: flex; flex-direction: column; gap: 8px; margin-top: 22px; }
 .bar-row { padding: 10px 24px 12px; border-radius: 14px; }
 .bar-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
@@ -369,123 +368,117 @@ a { color: var(--tx); text-decoration: none; }
 <body>
 <div class="slide" id="slide">
 
-  <!-- TOP BAR -->
+  <!-- TOP BAR: ClosedAI mark + wordmark (replace version/label if needed) -->
   <div class="topbar">
     <div class="brand">
-      <div class="brand-mark">AF</div>
-      <div class="brand-name">ANTIGRAVITY FIX <span class="brand-ver">v2.0.0</span></div>
+      <div class="brand-mark"><img src="../assets/closedai-mark-white.png" alt="ClosedAI"></div>
+      <div class="brand-name">ClosedAI <span class="brand-ver">design template</span></div>
     </div>
     <div class="top-pills">
-      <span class="pill">Windows 10 / 11</span>
-      <span class="pill">Python 3.10+</span>
-      <span class="pill">Antigravity 44.9.1</span>
+      <span class="pill">1600 × 900</span>
+      <span class="pill">Liquid Graphite Glass</span>
+      <span class="pill">ClosedAI Text + Onest</span>
     </div>
   </div>
 
   <!-- HEADING -->
-  <div class="kicker">language_server.exe · local CLI</div>
-  <h1 class="title">Clean language_server.exe<br><span class="accent">of built-in instructions</span></h1>
-  <div class="subtitle">Finds text blocks by anchors, replaces them with spaces,<br>verifies startup with --stamp and rolls back with one command.</div>
+  <div class="kicker">closedai · дизайн-система</div>
+  <h1 class="title">Liquid Graphite Glass<br><span class="accent">шаблон слайда 1600×900</span></h1>
+  <div class="subtitle">Графитовые поверхности без синего оттенка, янтарный акцент,<br>ClosedAI Text в заголовках и цифрах, Onest в основном тексте.</div>
 
-  <!-- STATS -->
+  <!-- STATS: sample values, replace with your own -->
   <div class="stats">
-    <div class="card stat"><div class="num">55</div><div class="lbl">blocks in the index<br>53 safety + 2 info</div></div>
-    <div class="card stat"><div class="num">64</div><div class="lbl">placements<br>→ 55 merged ranges</div></div>
-    <div class="card stat"><div class="num amber">144 324</div><div class="lbl">bytes replaced<br>with 0x20 spaces</div></div>
-    <div class="card stat"><div class="num ok">exit 0</div><div class="lbl">startup check<br>language_server --stamp</div></div>
+    <div class="card stat"><div class="num">400-700</div><div class="lbl">начертания Onest<br>для основного текста</div></div>
+    <div class="card stat"><div class="num">1.004</div><div class="lbl">ClosedAI Text Bold Italic<br>для заголовков и цифр</div></div>
+    <div class="card stat"><div class="num amber">#d48f3a</div><div class="lbl">янтарный акцент<br>ClosedAI</div></div>
+    <div class="card stat"><div class="num ok">1600×900</div><div class="lbl">холст слайда<br>скриншот при 100%</div></div>
   </div>
 
-  <!-- MAIN TWO COLUMNS -->
+  <!-- MAIN TWO COLUMNS: terminal mock + feature list -->
   <div class="columns">
     <div class="terminal">
       <div class="term-bar">
         <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
-        <span class="term-title">fix.cmd status</span>
+        <span class="term-title">closedai · template.html</span>
       </div>
-      <div class="term-body"><span class="dim">$</span> <span class="cmd">fix.cmd status</span>
-state  : <span class="ok">PATCHED by fix</span>
-blocks : <span class="val">cut=53, intact=2</span>
+      <div class="term-body"><span class="dim">$</span> <span class="cmd">open design/template.html</span>
+layout : <span class="ok">1600 × 900</span>
+theme  : <span class="val">graphite glass · R &gt;= G &gt;= B</span>
+fonts  : <span class="val">Onest 400-700 · ClosedAI Text 1.004</span>
+colors : <span class="val">#090909 · #141413 · #d48f3a</span>
 
-<span class="dim">$</span> <span class="cmd">fix.cmd apply</span>
-Patch plan: 64 placement(s), ranges=55, bytes=144324
-Post-apply check: language_server.exe --stamp -&gt; <span class="ok">OK</span>
-Done. Cut 53 block(s), blanked 144324 bytes.</div>
+<span class="dim">$</span> <span class="cmd">screenshot --scale 1</span>
+Done. Slide 1600×900 ready.</div>
     </div>
 
     <div class="features">
-      <div class="section-label">What is inside</div>
-      <div class="feat"><div class="idx">1</div><div><div class="t">One command.</div><div class="d">fix.cmd with no arguments opens the menu; [1] applies the fix.</div></div></div>
-      <div class="feat"><div class="idx">2</div><div><div class="t">Backup and rollback.</div><div class="d">The original stays next to the exe; restore brings it back.</div></div></div>
-      <div class="feat"><div class="idx">3</div><div><div class="t">--stamp check.</div><div class="d">The exe is launched after writing. Broken? Auto-rollback.</div></div></div>
-      <div class="feat"><div class="idx">4</div><div><div class="t">Auto-fix on updates.</div><div class="d">A watcher re-applies the index every minute.</div></div></div>
+      <div class="section-label">Что внутри</div>
+      <div class="feat"><div class="idx">1</div><div><div class="t">Токены в :root.</div><div class="d">Цвета, радиусы и шрифты меняются в одном месте.</div></div></div>
+      <div class="feat"><div class="idx">2</div><div><div class="t">База MDViewer.</div><div class="d">Стеклянные карточки, свечение, сетка 48 px, терминал как блок кода.</div></div></div>
+      <div class="feat"><div class="idx">3</div><div><div class="t">Брендинг ClosedAI.</div><div class="d">Знак в шапке и футере, янтарный акцент, подпись проекта.</div></div></div>
+      <div class="feat"><div class="idx">4</div><div><div class="t">Готовые секции.</div><div class="d">Сетки карточек, график и плашка уже описаны в конце файла.</div></div></div>
     </div>
   </div>
 
-  <!-- FOOTER: GitHub + ClosedAI credit (do not remove the project attribution) -->
+  <!-- FOOTER: ClosedAI credit (do not remove) -->
   <div class="footer">
-    <div class="left">github.com/spidozov/antigravity-fix</div>
+    <div class="left">ClosedAI · design template</div>
     <div class="closedai">
       <img src="../assets/closedai-mark-white.png" alt="ClosedAI">
-      <b>A ClosedAI project</b>
+      <b>Проект ClosedAI</b>
       <span class="role">Telegram:</span>
-      <a href="https://t.me/closedai_news">@closedai_news</a><span class="role">channel</span>
+      <a href="https://t.me/closedai_news">@closedai_news</a><span class="role">канал</span>
       <span class="sep">·</span>
-      <a href="https://t.me/closed_aibot">@closed_aibot</a><span class="role">bot</span>
+      <a href="https://t.me/closed_aibot">@closed_aibot</a><span class="role">бот</span>
     </div>
-    <div class="right">MIT · 256 059 616 bytes before and after</div>
+    <div class="right">1600 × 900 · PNG</div>
   </div>
 
 </div>
 
 <!--
   ------------------------------------------------------------------------------
-  OTHER SLIDE BLOCKS (copy inside .slide, replacing the top block above)
+  OTHER SECTIONS (copy inside .slide, replacing the top content)
 
-  PIPELINE SLIDE
+  THREE-COLUMN CARDS (steps, features, pipeline)
     <div class="topbar">...</div>
-    <div class="kicker">pipeline</div>
-    <h1 class="title">From anchor to startup check</h1>
-    <div class="subtitle">Six steps performed by fix.cmd apply. Backup and verification come before state is written.</div>
+    <div class="kicker">section label</div>
+    <h1 class="title">Section heading</h1>
+    <div class="subtitle">One or two sentences explaining the section.</div>
     <div class="grid-3">
-      <div class="card info-card"><div class="step">Step 01</div><h3>Find anchors</h3><p>Every block is located in the unpatched exe by an ASCII anchor and an end marker.</p><div class="code">locate_block(data, block)</div></div>
+      <div class="card info-card"><div class="step">Step 01</div><h3>Card title</h3><p>Short description of the step or feature.</p><div class="code">code or metric line</div></div>
       ... 5 more .info-card ...
     </div>
-    <div class="card amber note-strip"><b>AUTOPILOT</b> Antigravity updates → SHA256 changes → AntigravityFixWatch runs watch → index is applied again.</div>
+    <div class="card amber note-strip"><b>NOTE</b> Summary line with an accent word.</div>
     <div class="footer">...</div>
 
-  CATEGORIES SLIDE
-    <div class="kicker">safety profile</div>
-    <h1 class="title">53 blocks · 122 285 bytes</h1>
+  BAR CHART
+    <div class="kicker">chart label</div>
+    <h1 class="title">Chart heading</h1>
     <div class="bars">
       <div class="card bar-row">
         <div class="bar-head">
-          <div><span class="bar-name">policyguardian</span><span class="bar-desc">PolicyGuardian: auditors, rubrics, FS judges</span></div>
-          <div class="bar-num"><b>17</b> blocks · <b>60 101</b> B · 49.1%</div>
+          <div><span class="bar-name">category</span><span class="bar-desc">Short description</span></div>
+          <div class="bar-num"><b>17</b> items · <b>49.1%</b></div>
         </div>
         <div class="bar-track"><div class="bar-fill" style="width:49.1%"></div></div>
       </div>
-      ... 5 more .bar-row with widths 31.9, 8.9, 6.0, 2.4, 1.7 ...
+      ... more .bar-row, set .bar-fill width in percent ...
     </div>
     <div class="footer">...</div>
 
-  SAFETY / ROLLBACK SLIDE
-    <div class="kicker">safety</div>
-    <h1 class="title">Every change is reversible</h1>
+  TWO-COLUMN CARDS (safety, comparison, rollback)
+    <div class="kicker">section label</div>
+    <h1 class="title">Section heading</h1>
     <div class="grid-2">
-      <div class="card info-card"><div class="step">01</div><h3>Backup before writing</h3><p>The original is copied to language_server.exe.fix-backups\&lt;sha256&gt;.bin and verified by hash.</p><div class="code">816aca18…bin · 244 MB</div></div>
+      <div class="card info-card"><div class="step">01</div><h3>Card title</h3><p>Description text.</p><div class="code">metric or command</div></div>
       ... 3 more .info-card ...
     </div>
-    <div class="card note-strip">File size: 256 059 616 bytes before and after · <span class="ok">backup + --stamp + restore</span></div>
+    <div class="card note-strip">Summary: <span class="ok">accent</span></div>
     <div class="footer">...</div>
 
-  CLI / MENU SLIDE
-    Use the .terminal block for the menu mock, .card info-card rows for commands,
-    and .card amber note-strip for the script flags hint.
-
-  RUSSIAN COPY
-    Replace the <html lang="en">, kicker, title, subtitle, stats, terminal and footer strings.
-    Ready Russian strings live in tools/render_infographics.py (COVER_TEXT / PIPE_TEXT /
-    CAT_TEXT / CLI_TEXT / SAFE_TEXT dictionaries, lang="ru").
+  COMPACT SUMMARY STRIP
+    <div class="card amber note-strip"><b>LABEL</b> Text of the summary line.</div>
 -->
 </body>
 </html>
