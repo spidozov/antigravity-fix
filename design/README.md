@@ -18,7 +18,7 @@
 
 - акценты: янтарный `#d48f3a`, светлый `#e8b86a`, зелёный OK `#68b07b`, предупреждение `#c99e63`, опасность `#c96f63`;
 - текст: `#f2f1ee`, вторичный `#c9c7c1`, приглушённый `#8f8d87`;
-- шрифты: **Onest** (переменный, 400–700) для текста, **ClosedAI Text Bold Italic 1.004** для заголовков и крупных цифр, **Consolas / JetBrains Mono / Cascadia Mono** для кода;
+- шрифты: **Onest** (переменный, 400-700) для текста, **ClosedAI Text Bold Italic 1.004** для заголовков и крупных цифр, **Consolas / JetBrains Mono / Cascadia Mono** для кода;
 - знак ClosedAI в шапке и футере (`assets/closedai-mark-white.png`) и обязательная подпись в футере: «Проект ClosedAI · Telegram: @closedai_news канал · @closed_aibot бот».
 
 ## Переменные
