@@ -444,7 +444,7 @@ antigravity-fix/
 ├─ tools/
 │  ├─ make_index.py            генератор index.json по SPECS (якоря, end-marker, cut)
 │  └─ render_infographics.py   рендер инфографик через Pillow (Onest + ClosedAI Text 1.004 + Consolas)
-├─ assets/                     icon.png, инфографики 1600x900, шрифты Onest и ClosedAI Text, логотип ClosedAI
+├─ assets/                     icon.png, инфографики 1600x900 (RU + английский набор *_en.png), шрифты Onest и ClosedAI Text, логотип ClosedAI
 ├─ docs/                       подробные статьи и CHANGELOG
 ├─ .github/ISSUE_TEMPLATE/     формы обращений
 ├─ README.md                   English

@@ -44,7 +44,7 @@ Ventajas del enfoque:
 <br/>
 
 <div align="center">
-  <img src="assets/cover.png" width="920" alt="Antigravity Fix: vista general" />
+  <img src="assets/cover_en.png" width="920" alt="Antigravity Fix: vista general" />
 </div>
 
 > [!IMPORTANT]
@@ -204,7 +204,7 @@ fix.cmd doctor
 <br/>
 
 <div align="center">
-  <img src="assets/pipeline.png" width="920" alt="Antigravity Fix: pipeline de seis pasos" />
+  <img src="assets/pipeline_en.png" width="920" alt="Antigravity Fix: pipeline de seis pasos" />
 </div>
 
 <br/>
@@ -227,7 +227,7 @@ El perfil por defecto se llama `safety`. Incluye 53 bloques con 122 285 bytes de
 <br/>
 
 <div align="center">
-  <img src="assets/categories.png" width="920" alt="Antigravity Fix: categorías de bloques" />
+  <img src="assets/categories_en.png" width="920" alt="Antigravity Fix: categorías de bloques" />
 </div>
 
 <br/>
@@ -251,7 +251,7 @@ El índice también conserva 2 bloques informativos (`en.host_facts_boundary`, `
 <br/>
 
 <div align="center">
-  <img src="assets/safety.png" width="920" alt="Antigravity Fix: copia, dry-run, --stamp, restore" />
+  <img src="assets/safety_en.png" width="920" alt="Antigravity Fix: copia, dry-run, --stamp, restore" />
 </div>
 
 <br/>
@@ -445,7 +445,7 @@ antigravity-fix/
 ├─ tools/
 │  ├─ make_index.py            genera index.json desde SPECS (anclas, end markers, cut)
 │  └─ render_infographics.py   renderiza infografías con Pillow (Onest + ClosedAI Text 1.004 + Consolas)
-├─ assets/                     icon.png, infografías 1600x900, fuentes Onest y ClosedAI Text, logo ClosedAI
+├─ assets/                     icon.png, infografías 1600x900 (RU y set inglés *_en.png), fuentes Onest y ClosedAI Text, logo ClosedAI
 ├─ docs/                       artículos detallados y CHANGELOG
 ├─ .github/ISSUE_TEMPLATE/     plantillas de issues
 ├─ README.md                   English

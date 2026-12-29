@@ -44,7 +44,7 @@ Why this approach:
 <br/>
 
 <div align="center">
-  <img src="assets/cover.png" width="920" alt="Antigravity Fix overview" />
+  <img src="assets/cover_en.png" width="920" alt="Antigravity Fix overview" />
 </div>
 
 > [!IMPORTANT]
@@ -204,7 +204,7 @@ fix.cmd doctor
 <br/>
 
 <div align="center">
-  <img src="assets/pipeline.png" width="920" alt="Antigravity Fix: six-step pipeline" />
+  <img src="assets/pipeline_en.png" width="920" alt="Antigravity Fix: six-step pipeline" />
 </div>
 
 <br/>
@@ -227,7 +227,7 @@ The default profile is called `safety`. It contains 53 blocks with 122,285 bytes
 <br/>
 
 <div align="center">
-  <img src="assets/categories.png" width="920" alt="Antigravity Fix: block categories" />
+  <img src="assets/categories_en.png" width="920" alt="Antigravity Fix: block categories" />
 </div>
 
 <br/>
@@ -251,7 +251,7 @@ The index also keeps 2 informational blocks (`en.host_facts_boundary`, `en.ident
 <br/>
 
 <div align="center">
-  <img src="assets/safety.png" width="920" alt="Antigravity Fix: backup, dry-run, --stamp, restore" />
+  <img src="assets/safety_en.png" width="920" alt="Antigravity Fix: backup, dry-run, --stamp, restore" />
 </div>
 
 <br/>
@@ -446,7 +446,7 @@ antigravity-fix/
 ├─ tools/
 │  ├─ make_index.py            builds index.json from SPECS (anchors, end markers, cut)
 │  └─ render_infographics.py   renders infographics with Pillow (Onest + ClosedAI Text 1.004 + Consolas)
-├─ assets/                     icon.png, 1600x900 infographics, Onest and ClosedAI Text fonts, ClosedAI logo
+├─ assets/                     icon.png, 1600x900 infographics (RU + *_en English set), Onest and ClosedAI Text fonts, ClosedAI logo
 ├─ docs/                       detailed articles and CHANGELOG
 ├─ .github/ISSUE_TEMPLATE/     issue forms
 ├─ README.md                   English

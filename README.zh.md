@@ -44,7 +44,7 @@
 <br/>
 
 <div align="center">
-  <img src="assets/cover.png" width="920" alt="Antigravity Fix 总览" />
+  <img src="assets/cover_en.png" width="920" alt="Antigravity Fix 总览" />
 </div>
 
 > [!IMPORTANT]
@@ -204,7 +204,7 @@ fix.cmd doctor
 <br/>
 
 <div align="center">
-  <img src="assets/pipeline.png" width="920" alt="Antigravity Fix：六步流程" />
+  <img src="assets/pipeline_en.png" width="920" alt="Antigravity Fix：六步流程" />
 </div>
 
 <br/>
@@ -227,7 +227,7 @@ fix.cmd doctor
 <br/>
 
 <div align="center">
-  <img src="assets/categories.png" width="920" alt="Antigravity Fix：文本块分类" />
+  <img src="assets/categories_en.png" width="920" alt="Antigravity Fix：文本块分类" />
 </div>
 
 <br/>
@@ -251,7 +251,7 @@ fix.cmd doctor
 <br/>
 
 <div align="center">
-  <img src="assets/safety.png" width="920" alt="Antigravity Fix：备份、dry-run、--stamp、restore" />
+  <img src="assets/safety_en.png" width="920" alt="Antigravity Fix：备份、dry-run、--stamp、restore" />
 </div>
 
 <br/>
@@ -445,7 +445,7 @@ antigravity-fix/
 ├─ tools/
 │  ├─ make_index.py            根据 SPECS 生成 index.json
 │  └─ render_infographics.py   使用 Pillow 渲染信息图（Onest + ClosedAI Text 1.004 + Consolas）
-├─ assets/                     icon.png、1600x900 信息图、Onest 和 ClosedAI Text 字体、ClosedAI 标志
+├─ assets/                     icon.png、1600x900 信息图（俄语及 *_en.png 英文版）、Onest 和 ClosedAI Text 字体、ClosedAI 标志
 ├─ docs/                       详细文档和 CHANGELOG
 ├─ .github/ISSUE_TEMPLATE/     issue 模板
 ├─ README.md                   English
