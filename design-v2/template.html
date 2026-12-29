@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>ClosedAI · Liquid Graphite Glass v2 (1600×900)</title>
+<link rel="icon" type="image/png" href="./assets/closedai-mark-white.png">
 <!-- Self-contained fonts (base64 inline — zero Segoe UI fallback, works offline & file://) -->
 <link rel="stylesheet" href="./assets/fonts/fonts-inline.css">
 <link rel="stylesheet" href="./assets/fonts/closedai-inline.css">
@@ -48,7 +49,6 @@
   /* Typography — clean inline stack */
   --font-text: "Onest", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-display: "ClosedAI", "ClosedAI Text", "Onest", sans-serif;
-  --font-caps: "Bebas Neue Cyrillic", "Onest", sans-serif;
   --font-mono: "JetBrains Mono", "Cascadia Mono", "SF Mono", Consolas, monospace;
 
   /* Motion — physical CSS linear() spring + Emil Kowalski curves */
@@ -187,11 +187,12 @@ body {
   .pill:hover { border-color: var(--border-strong); transform: translateY(-1px); }
 }
 .pill.caps {
-  font-family: var(--font-caps);
-  font-size: 15px;
-  letter-spacing: 0.08em;
-  font-weight: 400;
-  padding: 7px 14px 6px;
+  font-family: var(--font-text);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  padding: 8px 14px;
   color: var(--amber-hi);
   border-color: rgba(212, 143, 58, 0.32);
 }
@@ -199,9 +200,11 @@ body {
 /* ------------------------------------------------------------------ heading block */
 .kicker {
   display: inline-flex; align-items: center; gap: 8px;
-  font-family: var(--font-caps);
-  font-size: 16px;
-  letter-spacing: 0.12em;
+  font-family: var(--font-text);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   color: var(--amber);
 }
 h1.title {
@@ -297,9 +300,11 @@ h1.title .accent { color: var(--amber-hi); }
 /* ------------------------------------------------------------------ feature list (hairline rows, zero card soup) */
 .features { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 .section-label {
-  font-family: var(--font-caps);
-  font-size: 15px;
-  letter-spacing: 0.11em;
+  font-family: var(--font-text);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   color: var(--muted);
   margin-bottom: 4px;
 }
@@ -353,8 +358,15 @@ h1.title .accent { color: var(--amber-hi); }
   gap: 8px;
   white-space: nowrap;
 }
-.closedai img { width: 21px; height: 21px; object-fit: contain; }
-.closedai b { color: var(--tx); font-weight: 600; }
+.closedai img { width: 17px; height: 17px; object-fit: contain; transform: translateY(-1px); flex-shrink: 0; }
+.closedai b {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-style: italic;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  color: var(--tx);
+}
 .closedai a { color: var(--amber-hi); font-weight: 600; text-decoration: none; }
 .closedai .sep { color: var(--dim); }
 .closedai .role { color: var(--muted); }
@@ -386,7 +398,7 @@ body.motion-off *, body.low-end * { animation: none !important; transition-durat
       <div class="brand-name">ClosedAI <span class="brand-ver">design system v2</span></div>
     </div>
     <div class="top-pills">
-      <span class="pill caps">V2.0 · 2026</span>
+      <span class="pill caps">SKILL V3.0 · 2026</span>
       <span class="pill">Liquid Graphite Glass</span>
       <span class="pill">ClosedAI Text + Onest</span>
     </div>
@@ -415,7 +427,7 @@ body.motion-off *, body.low-end * { animation: none !important; transition-durat
       <div class="term-body"><span class="dim">$</span> <span class="cmd">load skill liquid-glass-motion-design@3.0</span>
 repos  : <span class="ok">43 / 43 cloned with .git &amp; read from source</span>
 glass  : <span class="val">low-frost 8px · Snell SDF · SVG mask-image · 4 a11y</span>
-fonts  : <span class="val">Onest 400-700 · ClosedAI · Bebas Cyrillic · swap</span>
+fonts  : <span class="val">Onest 400-700 · ClosedAI Text · swap</span>
 spring : <span class="val">linear() 600ms · ζ=0.91–0.999 · GSAP 3.15 all free</span>
 sound  : <span class="val">roier/tono Web Audio (~2.5 KB, 0 mp3)</span>
 
@@ -439,7 +451,7 @@ sound  : <span class="val">roier/tono Web Audio (~2.5 KB, 0 mp3)</span>
     <div class="left">ClosedAI · design-v2 (original preserved)</div>
     <div class="closedai">
       <img src="./assets/closedai-mark-white.png" width="21" height="21" alt="ClosedAI">
-      <b>Проект ClosedAI</b>
+      <b>ClosedAI News</b>
       <span class="role">Telegram:</span>
       <a href="https://t.me/closedai_news">@closedai_news</a><span class="role">канал</span>
       <span class="sep">·</span>
