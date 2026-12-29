@@ -1,0 +1,70 @@
+name: Bug report
+description: Something failed while applying, restoring or diagnosing Antigravity Fix.
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please run `fix.cmd doctor` and include its full output. Remove user names from paths if you prefer.
+
+  - type: input
+    id: version
+    attributes:
+      label: Antigravity Fix version
+      description: Output of `fix.cmd --version`
+      placeholder: fix.cmd 2.0.0
+    validations:
+      required: true
+
+  - type: input
+    id: antigravity
+    attributes:
+      label: Antigravity version and exe SHA256
+      description: Output of `fix.cmd status` (first lines)
+      placeholder: 44.9.1, build 1051944599, 256059616 bytes, sha256 ...
+    validations:
+      required: true
+
+  - type: dropdown
+    id: command
+    attributes:
+      label: Command that failed
+      options:
+        - fix.cmd apply
+        - fix.cmd apply --dry-run
+        - fix.cmd restore
+        - fix.cmd scan
+        - fix.cmd status
+        - fix.cmd doctor
+        - fix.cmd install-task / uninstall-task
+        - fix.cmd menu
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: output
+    attributes:
+      label: Command output
+      description: Paste the full console output and exit code.
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: doctor
+    attributes:
+      label: fix.cmd doctor output
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Extra context
+      description: Is Antigravity running? Did another patcher modify the exe? Any antivirus messages?
+      render: text
+    validations:
+      required: false

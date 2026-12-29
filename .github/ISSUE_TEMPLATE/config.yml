@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Telegram channel ClosedAI
+    url: https://t.me/closedai_news
+    about: News and releases
+  - name: Telegram bot ClosedAI
+    url: https://t.me/closed_aibot
+    about: Questions and support via the ClosedAI bot
+  - name: Security notes and FAQ
+    url: https://github.com/spidozov/antigravity-fix/blob/main/docs/faq.md
+    about: Read before opening an issue about startup errors or backups

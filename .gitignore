@@ -1,0 +1,35 @@
+# Local backups, logs and state (never commit binaries or logs)
+*.bin
+*.pre-restore.bin
+*.tmp
+*.log
+*.fixold*
+*.fixnew*
+*.fixrestore*
+*.fixbackups/
+*.fix-backups/
+fix.config.json
+
+# Local backups
+*.bak
+*.bak-*
+*.bak.*
+index.json.tmp
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Test scratch
+test/
+scratch/

@@ -1,0 +1,46 @@
+# Changelog
+
+All notable changes to Antigravity Fix are documented here. The format follows Keep a Changelog.
+
+## [2.0.0] - 2026-12-29
+
+First public release. ClosedAI project.
+
+### Added
+
+- Interactive `cmd` menu (`fix.cmd` without arguments) with status header, colored output, ten actions and a 0 exit item.
+- `doctor` command: Python, exe presence, state, index/build match, block summary, `language_server.exe --stamp`, backup folder writability, backups, scheduled task and last log line.
+- Automatic exe path detection (`%LOCALAPPDATA%\Programs\antigravity\resources\bin\language_server.exe` and common variants), `AG_FIX_EXE` / `ANTIGRAVITY_LS_EXE` environment variables, and `fix.config.json` saved by menu item 10.
+- Post-apply verification: after writing, `language_server.exe --stamp` runs and a non-zero exit code triggers an automatic rollback from memory (exit code 8). `--no-verify` skips it.
+- `restore` fallback to rename-replace when the exe is locked by a running Antigravity instance.
+- `watch` skips work when the current SHA256 equals `state.restored_sha256`, so a manual restore is respected until the next update.
+- Index rebuilt for Antigravity 44.9.1 (build 1051944599, 2026-12-24): 55 blocks, 53 in the default `safety` profile (122,285 bytes of text), 64 placements, 55 merged ranges, 144,324 bytes blanked.
+- New 44.9.1 blocks in the index: `pg.runtime_policy_guardian`, `pg.policy_guardian_actions`, `pg.scaled_communication_rubric`, `pg.fs_adj_judging_single_turn`, `pg.sensitive_file_access_guard`, `pg.destruction_auditor` (2 copies), `pg.destruction_auditor_output`, `pg.irreversible_action_auditor` (2 copies), `pg.irreversible_action_auditor_output`, `pr.rules_shared_full`, updated Proctor prompts with nonce-based verdict fences.
+- `retired_in_44_9_1` list with 31 identifiers removed from the binary.
+- `tools/render_infographics.py` with ClosedAI branding: Onest (400 to 700) for text, ClosedAI Text Bold Italic 1.004 for headings, Consolas for terminal fragments, ClosedAI graphite and amber palette, footer with the ClosedAI project mark, Telegram channel `@closedai_news` and bot `@closed_aibot`.
+- Five 1600x900 infographics (`assets/cover.png`, `pipeline.png`, `categories.png`, `cli.png`, `safety.png`) plus `assets/icon.png`.
+- Documentation in four languages: English, Russian, Spanish, Chinese, plus `docs/how-it-works.md`, `docs/cli.md`, `docs/updating.md`, `docs/faq.md`.
+- Issue templates for bug reports and update reports.
+
+### Changed
+
+- Backup pruning now deletes only stale unreferenced copies; backups referenced by `state.json` or history are never removed.
+- `apply` keeps the original pre-patch `source_sha256` when re-applying over an already patched build.
+- Console decoding of external tool output is binary safe on Windows (fixes a `UnicodeDecodeError` in `doctor` when `language_server --stamp` emits non-UTF-8 bytes).
+- `index.json` no longer stores `preview` excerpts or absolute local paths; `generated_for.path` is just `language_server.exe`.
+- `tools/make_index.py` resolves the default exe through `fix.resolve_exe()` instead of a hardcoded user path.
+
+### Fixed
+
+- Block boundaries that previously overran into protobuf `FileDescriptorProto` tag bytes (`0x0a`). The overrun caused `panic: slice bounds out of range [-4:]` in `filedesc.(*File).unmarshalSeed` at startup. Affected blocks: `pg.destruction_auditor` copies, `pg.irreversible_action_auditor` copies, `pg.destruction_auditor_output`, `pg.irreversible_action_auditor_output`, `pg.runtime_policy_guardian`, `pg.policy_guardian_actions`, `pg.scaled_communication_rubric`, `pg.fs_adj_judging_single_turn`, `pg.sensitive_file_access_guard`. End markers now stop at the last printable character.
+- `pg.destruction_auditor_output` anchor now includes the leading blank lines so its offset and length are stable.
+
+### Known limitations
+
+- Task Scheduler integration and automatic `--stamp` check are Windows-only.
+- The shipped index targets exactly one Antigravity build (44.9.1).
+- The menu UI is Russian; CLI output is English.
+
+## [1.x] - internal builds
+
+- 1.x versions were used locally before the public release: block index, anchor lookup, `apply`, `restore`, `watch`, Task Scheduler task and basic tests. Not published.
