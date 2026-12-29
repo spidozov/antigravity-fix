@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Antigravity Fix · ClosedAI × MDViewer template</title>
+<!--
+  Antigravity Fix design template
+  ================================
+  Base: MDViewer graphite glass (Liquid Graphite Glass, R >= G >= B, no blue tint).
+  Brand: ClosedAI (amber #d48f3a, ClosedAI Text Bold Italic for display headings,
+         Onest for text, ClosedAI mark and Telegram links in the footer).
+  Canvas: 1600 x 900 px. Open in a browser and screenshot at 100% scale,
+          or copy sections into a new slide and replace the text.
+
+  Placeholders you normally change:
+    .brand-ver         version
+    .top-pills         build / platform pills
+    .kicker            small amber label
+    h1.title           2-line display heading (ClosedAI Text)
+    .subtitle          one or two sentences (Onest)
+    .stats .stat       four stat tiles
+    .terminal          command output mock
+    .features .feat    four feature bullets
+    .footer            GitHub link + ClosedAI credit + right tagline
+-->
+<style>
+/* ------------------------------------------------------------------ fonts */
+@font-face {
+  font-family: "Onest";
+  src: url("../assets/fonts/Onest[wght].ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "ClosedAI Text";
+  src: url("../assets/fonts/ClosedAIText-BoldItalic.ttf") format("truetype");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* ------------------------------------------------------------------ tokens */
+:root {
+  /* ClosedAI Liquid Graphite Glass */
+  --bg: #090909;
+  --bg-elev: #10100f;
+  --surface-1: #141413;
+  --surface-2: #1c1c1a;
+  --surface-3: #262624;
+  --border: rgba(255, 255, 255, 0.085);
+  --border-strong: rgba(255, 255, 255, 0.15);
+  --tx: #f2f1ee;
+  --tx-2: #c9c7c1;
+  --muted: #8f8d87;
+  --dim: #6d6b66;
+  --amber: #d48f3a;
+  --amber-hi: #e8b86a;
+  --amber-soft: rgba(212, 143, 58, 0.14);
+  --ok: #68b07b;
+  --warn: #c99e63;
+  --danger: #c96f63;
+  --cream: #d9c7a3;
+  --code-bg: #0e0e0d;
+
+  /* MDViewer base (graphite glass layout metrics) */
+  --slide-w: 1600px;
+  --slide-h: 900px;
+  --pad-x: 64px;
+  --pad-y: 54px;
+  --radius-card: 18px;
+  --radius-sm: 12px;
+
+  --font-text: "Onest", "Inter", "Segoe UI Variable", "Segoe UI", sans-serif;
+  --font-display: "ClosedAI Text", "Onest", "Inter", "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", "SF Mono", Consolas, monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: var(--slide-w); height: var(--slide-h); overflow: hidden; }
+body {
+  font-family: var(--font-text);
+  font-weight: 400;
+  color: var(--tx);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  font-synthesis: none;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------------ canvas + mdviewer ambient glass */
+.slide {
+  position: relative;
+  width: var(--slide-w);
+  height: var(--slide-h);
+  padding: var(--pad-y) var(--pad-x);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background:
+    radial-gradient(720px 420px at 8% -6%, rgba(212, 143, 58, 0.17), transparent 62%),
+    radial-gradient(640px 420px at 102% 108%, rgba(232, 184, 106, 0.08), transparent 60%),
+    radial-gradient(500px 300px at 78% 0%, rgba(242, 241, 238, 0.045), transparent 60%),
+    var(--bg);
+}
+.slide::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.55;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: radial-gradient(1200px 760px at 50% 40%, #000 30%, transparent 100%);
+  mask-image: radial-gradient(1200px 760px at 50% 40%, #000 30%, transparent 100%);
+}
+.slide > * { position: relative; z-index: 1; }
+
+/* ------------------------------------------------------------------ top bar */
+.topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 26px; }
+.brand { display: flex; align-items: center; gap: 14px; }
+.brand-mark {
+  width: 46px; height: 46px; border-radius: 13px;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(145deg, var(--amber-hi), var(--amber));
+  color: #0b0b0a;
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 1;
+  padding-top: 3px;
+}
+.brand-name {
+  font-family: var(--font-display);
+  font-size: 24px;
+  letter-spacing: 0.01em;
+  color: var(--tx);
+}
+.brand-ver {
+  font-family: var(--font-text);
+  font-weight: 400;
+  font-size: 14px;
+  color: var(--muted);
+  margin-left: 4px;
+}
+.top-pills { display: flex; gap: 10px; }
+.pill {
+  display: inline-flex; align-items: center;
+  padding: 8px 15px;
+  border-radius: 999px;
+  background: var(--surface-1);
+  border: 1px solid var(--surface-3);
+  color: var(--tx-2);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* ------------------------------------------------------------------ heading block */
+.kicker {
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+h1.title {
+  margin-top: 8px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-style: italic;
+  font-size: 68px;
+  line-height: 1.06;
+  letter-spacing: -0.01em;
+  color: var(--tx);
+}
+h1.title .accent { color: var(--amber-hi); }
+.subtitle {
+  margin-top: 18px;
+  max-width: 1100px;
+  font-size: 21px;
+  line-height: 1.42;
+  color: var(--muted);
+}
+
+/* ------------------------------------------------------------------ cards */
+.card {
+  background: var(--surface-1);
+  border: 1px solid var(--surface-3);
+  border-radius: var(--radius-card);
+}
+.card.glass {
+  background: rgba(20, 20, 19, 0.72);
+  border-color: var(--border);
+  backdrop-filter: blur(14px);
+}
+.card.amber {
+  background: rgba(212, 143, 58, 0.09);
+  border-color: rgba(212, 143, 58, 0.28);
+}
+
+/* ------------------------------------------------------------------ stats */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 28px;
+}
+.stat { padding: 20px 24px 22px; }
+.stat .num {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-style: italic;
+  font-size: 54px;
+  line-height: 1;
+  color: var(--tx);
+}
+.stat .num.amber { color: var(--amber-hi); }
+.stat .num.ok { color: var(--ok); }
+.stat .lbl {
+  margin-top: 12px;
+  font-size: 14.5px;
+  line-height: 1.42;
+  color: var(--muted);
+}
+
+/* ------------------------------------------------------------------ two-column main area */
+.columns {
+  display: grid;
+  grid-template-columns: 900px 1fr;
+  gap: 32px;
+  margin-top: 24px;
+  flex: 1;
+  min-height: 0;
+}
+
+/* ------------------------------------------------------------------ terminal (MDViewer pre/code block) */
+.terminal {
+  background: var(--code-bg);
+  border: 1px solid var(--surface-3);
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.term-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 18px;
+  background: var(--surface-1);
+  border-bottom: 1px solid var(--surface-3);
+}
+.dot { width: 11px; height: 11px; border-radius: 50%; }
+.dot.r { background: #ff5f57; }
+.dot.y { background: #febc2e; }
+.dot.g { background: #28c840; }
+.term-title { margin-left: 12px; font-family: var(--font-mono); font-size: 13px; color: var(--dim); }
+.term-body {
+  padding: 18px 22px;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  color: var(--tx);
+}
+.term-body .cmd { color: var(--amber-hi); font-weight: 700; }
+.term-body .ok { color: var(--ok); font-weight: 700; }
+.term-body .val { color: var(--tx-2); }
+.term-body .dim { color: var(--dim); }
+
+/* ------------------------------------------------------------------ feature list */
+.features { display: flex; flex-direction: column; gap: 18px; }
+.section-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.feat { display: grid; grid-template-columns: 24px 1fr; gap: 12px; align-items: start; }
+.feat .idx {
+  width: 22px; height: 22px; border-radius: 7px;
+  background: rgba(212, 143, 58, 0.16);
+  color: var(--amber-hi);
+  font-size: 12.5px; font-weight: 600;
+  display: flex; align-items: center; justify-content: center;
+  margin-top: 1px;
+}
+.feat .t { font-size: 16px; font-weight: 700; color: var(--tx); }
+.feat .d { margin-top: 3px; font-size: 14px; line-height: 1.4; color: var(--muted); }
+
+/* ------------------------------------------------------------------ reusable grid cards (pipeline / safety / chips) */
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 26px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 26px; }
+.info-card { padding: 22px 24px; }
+.info-card .step {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+.info-card h3 { margin-top: 10px; font-size: 23px; font-weight: 700; line-height: 1.15; color: var(--tx); }
+.info-card p { margin-top: 10px; font-size: 14px; line-height: 1.44; color: var(--muted); }
+.info-card .code { margin-top: 16px; font-family: var(--font-mono); font-size: 13px; color: var(--tx-2); }
+
+/* bars (categories slide) */
+.bars { display: flex; flex-direction: column; gap: 8px; margin-top: 22px; }
+.bar-row { padding: 10px 24px 12px; border-radius: 14px; }
+.bar-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.bar-name { font-family: var(--font-mono); font-size: 20px; font-weight: 700; color: var(--tx); }
+.bar-desc { margin-left: 14px; font-size: 14px; color: var(--muted); }
+.bar-num { font-size: 14px; color: var(--muted); white-space: nowrap; }
+.bar-num b { color: var(--tx); font-weight: 700; }
+.bar-track { height: 8px; margin-top: 10px; border-radius: 99px; background: #1e1e1c; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 99px; background: var(--amber-hi); }
+
+/* inline code and links */
+code {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  border: 1px solid var(--surface-3);
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  color: var(--amber-hi);
+}
+a { color: var(--tx); text-decoration: none; }
+
+/* ------------------------------------------------------------------ footer with ClosedAI credit */
+.footer {
+  margin-top: auto;
+  padding-top: 14px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.footer .left { justify-self: start; }
+.footer .right { justify-self: end; font-family: var(--font-mono); font-size: 13px; color: var(--dim); }
+.closedai {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.closedai img { width: 22px; height: 22px; object-fit: contain; }
+.closedai b { color: var(--tx); font-weight: 600; }
+.closedai a { color: var(--amber-hi); font-weight: 600; }
+.closedai .sep { color: var(--dim); }
+.closedai .role { color: var(--muted); }
+
+/* optional: compact helper for a note strip */
+.note-strip {
+  margin-top: 16px;
+  padding: 15px 22px;
+  border-radius: 14px;
+  font-size: 15px;
+  color: var(--tx-2);
+}
+.note-strip .ok { color: var(--ok); font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="slide" id="slide">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark">AF</div>
+      <div class="brand-name">ANTIGRAVITY FIX <span class="brand-ver">v2.0.0</span></div>
+    </div>
+    <div class="top-pills">
+      <span class="pill">Windows 10 / 11</span>
+      <span class="pill">Python 3.10+</span>
+      <span class="pill">Antigravity 44.9.1</span>
+    </div>
+  </div>
+
+  <!-- HEADING -->
+  <div class="kicker">language_server.exe · local CLI</div>
+  <h1 class="title">Clean language_server.exe<br><span class="accent">of built-in instructions</span></h1>
+  <div class="subtitle">Finds text blocks by anchors, replaces them with spaces,<br>verifies startup with --stamp and rolls back with one command.</div>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="card stat"><div class="num">55</div><div class="lbl">blocks in the index<br>53 safety + 2 info</div></div>
+    <div class="card stat"><div class="num">64</div><div class="lbl">placements<br>→ 55 merged ranges</div></div>
+    <div class="card stat"><div class="num amber">144 324</div><div class="lbl">bytes replaced<br>with 0x20 spaces</div></div>
+    <div class="card stat"><div class="num ok">exit 0</div><div class="lbl">startup check<br>language_server --stamp</div></div>
+  </div>
+
+  <!-- MAIN TWO COLUMNS -->
+  <div class="columns">
+    <div class="terminal">
+      <div class="term-bar">
+        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+        <span class="term-title">fix.cmd status</span>
+      </div>
+      <div class="term-body"><span class="dim">$</span> <span class="cmd">fix.cmd status</span>
+state  : <span class="ok">PATCHED by fix</span>
+blocks : <span class="val">cut=53, intact=2</span>
+
+<span class="dim">$</span> <span class="cmd">fix.cmd apply</span>
+Patch plan: 64 placement(s), ranges=55, bytes=144324
+Post-apply check: language_server.exe --stamp -&gt; <span class="ok">OK</span>
+Done. Cut 53 block(s), blanked 144324 bytes.</div>
+    </div>
+
+    <div class="features">
+      <div class="section-label">What is inside</div>
+      <div class="feat"><div class="idx">1</div><div><div class="t">One command.</div><div class="d">fix.cmd with no arguments opens the menu; [1] applies the fix.</div></div></div>
+      <div class="feat"><div class="idx">2</div><div><div class="t">Backup and rollback.</div><div class="d">The original stays next to the exe; restore brings it back.</div></div></div>
+      <div class="feat"><div class="idx">3</div><div><div class="t">--stamp check.</div><div class="d">The exe is launched after writing. Broken? Auto-rollback.</div></div></div>
+      <div class="feat"><div class="idx">4</div><div><div class="t">Auto-fix on updates.</div><div class="d">A watcher re-applies the index every minute.</div></div></div>
+    </div>
+  </div>
+
+  <!-- FOOTER: GitHub + ClosedAI credit (do not remove the project attribution) -->
+  <div class="footer">
+    <div class="left">github.com/spidozov/antigravity-fix</div>
+    <div class="closedai">
+      <img src="../assets/closedai-mark-white.png" alt="ClosedAI">
+      <b>A ClosedAI project</b>
+      <span class="role">Telegram:</span>
+      <a href="https://t.me/closedai_news">@closedai_news</a><span class="role">channel</span>
+      <span class="sep">·</span>
+      <a href="https://t.me/closed_aibot">@closed_aibot</a><span class="role">bot</span>
+    </div>
+    <div class="right">MIT · 256 059 616 bytes before and after</div>
+  </div>
+
+</div>
+
+<!--
+  ------------------------------------------------------------------------------
+  OTHER SLIDE BLOCKS (copy inside .slide, replacing the top block above)
+
+  PIPELINE SLIDE
+    <div class="topbar">...</div>
+    <div class="kicker">pipeline</div>
+    <h1 class="title">From anchor to startup check</h1>
+    <div class="subtitle">Six steps performed by fix.cmd apply. Backup and verification come before state is written.</div>
+    <div class="grid-3">
+      <div class="card info-card"><div class="step">Step 01</div><h3>Find anchors</h3><p>Every block is located in the unpatched exe by an ASCII anchor and an end marker.</p><div class="code">locate_block(data, block)</div></div>
+      ... 5 more .info-card ...
+    </div>
+    <div class="card amber note-strip"><b>AUTOPILOT</b> Antigravity updates → SHA256 changes → AntigravityFixWatch runs watch → index is applied again.</div>
+    <div class="footer">...</div>
+
+  CATEGORIES SLIDE
+    <div class="kicker">safety profile</div>
+    <h1 class="title">53 blocks · 122 285 bytes</h1>
+    <div class="bars">
+      <div class="card bar-row">
+        <div class="bar-head">
+          <div><span class="bar-name">policyguardian</span><span class="bar-desc">PolicyGuardian: auditors, rubrics, FS judges</span></div>
+          <div class="bar-num"><b>17</b> blocks · <b>60 101</b> B · 49.1%</div>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:49.1%"></div></div>
+      </div>
+      ... 5 more .bar-row with widths 31.9, 8.9, 6.0, 2.4, 1.7 ...
+    </div>
+    <div class="footer">...</div>
+
+  SAFETY / ROLLBACK SLIDE
+    <div class="kicker">safety</div>
+    <h1 class="title">Every change is reversible</h1>
+    <div class="grid-2">
+      <div class="card info-card"><div class="step">01</div><h3>Backup before writing</h3><p>The original is copied to language_server.exe.fix-backups\&lt;sha256&gt;.bin and verified by hash.</p><div class="code">816aca18…bin · 244 MB</div></div>
+      ... 3 more .info-card ...
+    </div>
+    <div class="card note-strip">File size: 256 059 616 bytes before and after · <span class="ok">backup + --stamp + restore</span></div>
+    <div class="footer">...</div>
+
+  CLI / MENU SLIDE
+    Use the .terminal block for the menu mock, .card info-card rows for commands,
+    and .card amber note-strip for the script flags hint.
+
+  RUSSIAN COPY
+    Replace the <html lang="en">, kicker, title, subtitle, stats, terminal and footer strings.
+    Ready Russian strings live in tools/render_infographics.py (COVER_TEXT / PIPE_TEXT /
+    CAT_TEXT / CLI_TEXT / SAFE_TEXT dictionaries, lang="ru").
+-->
+</body>
+</html>
