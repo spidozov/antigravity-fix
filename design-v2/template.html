@@ -2,55 +2,22 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>ClosedAI · дизайн-шаблон слайда 1600×900</title>
-<!--
-  ClosedAI design template
-  ========================
-  Base: MDViewer graphite glass (Liquid Graphite Glass, R >= G >= B, no blue tint).
-  Brand: ClosedAI (amber #d48f3a, ClosedAI Text Bold Italic 1.004 for display
-         headings and numbers, Onest 400-700 for text, ClosedAI mark in the header
-         and footer, Telegram links @closedai_news / @closed_aibot).
-  Canvas: 1600 x 900 px. Open in a browser and screenshot at 100% scale,
-          or copy a section into a new slide and replace the text.
-
-  Placeholders you normally change:
-    .brand-ver         template label or version
-    .top-pills         format / theme / font pills
-    .kicker            small amber label
-    h1.title           2-line display heading (ClosedAI Text)
-    .subtitle          one or two sentences (Onest)
-    .stats .stat       four stat tiles
-    .terminal          command or code mock
-    .features .feat    four feature bullets
-    .footer            left label + ClosedAI credit + right tagline
--->
+<title>ClosedAI · Liquid Graphite Glass v2 (1600×900)</title>
+<!-- Self-contained fonts (base64 inline — zero Segoe UI fallback, works offline & file://) -->
+<link rel="stylesheet" href="./assets/fonts/fonts-inline.css">
+<link rel="stylesheet" href="./assets/fonts/closedai-inline.css">
 <style>
-/* ------------------------------------------------------------------ fonts */
-@font-face {
-  font-family: "Onest";
-  src: url("../assets/fonts/Onest[wght].ttf") format("truetype");
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "ClosedAI Text";
-  src: url("../assets/fonts/ClosedAIText-BoldItalic.ttf") format("truetype");
-  font-weight: 700;
-  font-style: italic;
-  font-display: swap;
-}
-
-/* ------------------------------------------------------------------ tokens */
+/* ------------------------------------------------------------------ tokens (v2: liquid-glass-motion-design) */
 :root {
-  /* ClosedAI Liquid Graphite Glass */
+  /* ClosedAI Liquid Graphite Glass (STRICT R >= G >= B, zero blue bias) */
   --bg: #090909;
   --bg-elev: #10100f;
   --surface-1: #141413;
   --surface-2: #1c1c1a;
   --surface-3: #262624;
-  --border: rgba(255, 255, 255, 0.085);
-  --border-strong: rgba(255, 255, 255, 0.15);
+  --code-bg: #0e0e0d;
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.19);
   --tx: #f2f1ee;
   --tx-2: #c9c7c1;
   --muted: #8f8d87;
@@ -61,23 +28,36 @@
   --ok: #68b07b;
   --warn: #c99e63;
   --danger: #c96f63;
-  --cream: #d9c7a3;
-  --code-bg: #0e0e0d;
 
-  /* MDViewer base (graphite glass layout metrics) */
+  /* True Liquid Glass double specular rim (inspired by jcm-developer/liquid-glass-components v4) */
+  --spec-rim:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 1px 0 0 rgba(255, 255, 255, 0.07),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.44),
+    inset -1px 0 0 rgba(255, 255, 255, 0.04);
+  --blur-lg: blur(8px) saturate(135%);
+
+  /* Canvas metrics */
   --slide-w: 1600px;
   --slide-h: 900px;
   --pad-x: 64px;
-  --pad-y: 54px;
+  --pad-y: 50px;
   --radius-card: 18px;
   --radius-sm: 12px;
 
-  --font-text: "Onest", "Inter", "Segoe UI Variable", "Segoe UI", sans-serif;
-  --font-display: "ClosedAI Text", "Onest", "Inter", "Segoe UI", sans-serif;
+  /* Typography — clean inline stack */
+  --font-text: "Onest", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: "ClosedAI", "ClosedAI Text", "Onest", sans-serif;
+  --font-caps: "Bebas Neue Cyrillic", "Onest", sans-serif;
   --font-mono: "JetBrains Mono", "Cascadia Mono", "SF Mono", Consolas, monospace;
+
+  /* Motion — physical CSS linear() spring + Emil Kowalski curves */
+  --ease-spring: linear(0, 0.06 2%, 0.23 4.5%, 0.5 7.5%, 0.73 10.5%, 0.9 13.5%, 1.02 17%, 1.08 20.5%, 1.09 23.5%, 1.07 27%, 1.03 31.5%, 1 37%, 0.99 43%, 0.995 53%, 1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
+button, input, select, textarea { font-family: inherit; color: inherit; }
 html, body { width: var(--slide-w); height: var(--slide-h); overflow: hidden; }
 body {
   font-family: var(--font-text);
@@ -89,7 +69,7 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* ------------------------------------------------------------------ canvas + mdviewer ambient glass */
+/* ------------------------------------------------------------------ canvas + masked 48px grid */
 .slide {
   position: relative;
   width: var(--slide-w);
@@ -99,9 +79,9 @@ body {
   flex-direction: column;
   overflow: hidden;
   background:
-    radial-gradient(720px 420px at 8% -6%, rgba(212, 143, 58, 0.17), transparent 62%),
-    radial-gradient(640px 420px at 102% 108%, rgba(232, 184, 106, 0.08), transparent 60%),
-    radial-gradient(500px 300px at 78% 0%, rgba(242, 241, 238, 0.045), transparent 60%),
+    radial-gradient(760px 440px at 8% -6%, rgba(212, 143, 58, 0.19), transparent 62%),
+    radial-gradient(640px 420px at 102% 106%, rgba(232, 184, 106, 0.09), transparent 60%),
+    radial-gradient(520px 300px at 78% 0%, rgba(242, 241, 238, 0.05), transparent 60%),
     var(--bg);
 }
 .slide::before {
@@ -109,31 +89,75 @@ body {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  opacity: 0.55;
+  opacity: 0.56;
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+    linear-gradient(rgba(255, 255, 255, 0.024) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.024) 1px, transparent 1px);
   background-size: 48px 48px;
-  -webkit-mask-image: radial-gradient(1200px 760px at 50% 40%, #000 30%, transparent 100%);
-  mask-image: radial-gradient(1200px 760px at 50% 40%, #000 30%, transparent 100%);
+  -webkit-mask-image: radial-gradient(1220px 760px at 50% 40%, #000 32%, transparent 100%);
+  mask-image: radial-gradient(1220px 760px at 50% 40%, #000 32%, transparent 100%);
 }
 .slide > * { position: relative; z-index: 1; }
 
+/* ------------------------------------------------------------------ Liquid Glass card (CSS-first, low frost + double bevel rim) */
+.lg-card {
+  position: relative;
+  border-radius: var(--radius-card);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.068) 0%, rgba(255, 255, 255, 0.014) 55%, rgba(255, 255, 255, 0.026) 100%), rgba(20, 20, 19, 0.72);
+  border: 1px solid var(--border);
+  box-shadow: var(--spec-rim), 0 14px 36px rgba(0, 0, 0, 0.42);
+  backdrop-filter: var(--blur-lg);
+  -webkit-backdrop-filter: var(--blur-lg);
+  transition: transform 220ms var(--ease-out), border-color 180ms ease;
+}
+.lg-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgba(232, 184, 106, 0.10), transparent 64%);
+  transition: opacity 200ms ease;
+}
+.lg-card:hover { border-color: var(--border-strong); }
+.lg-card:hover::before { opacity: 1; }
+.lg-card:active { transform: scale(0.99); }
+.lg-card.amber {
+  background: linear-gradient(180deg, rgba(232, 184, 106, 0.12) 0%, rgba(212, 143, 58, 0.04) 100%), rgba(20, 20, 19, 0.76);
+  border-color: rgba(212, 143, 58, 0.30);
+}
+
+/* Refraction hairline rim strictly on ::after overlay (zero text blur) */
+.lg-rim::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  border: 1px solid transparent;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.02) 38%, transparent 68%, rgba(255, 255, 255, 0.12)) border-box;
+  -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.72;
+}
+
 /* ------------------------------------------------------------------ top bar */
-.topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 26px; }
+.topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
 .brand { display: flex; align-items: center; gap: 14px; }
 .brand-mark {
   width: 46px; height: 46px; border-radius: 13px;
   display: flex; align-items: center; justify-content: center;
-  background: var(--surface-1);
-  border: 1px solid var(--surface-3);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.02)), var(--surface-1);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--spec-rim);
 }
-.brand-mark img { width: 30px; height: 30px; object-fit: contain; }
+.brand-mark img { width: 29px; height: 29px; object-fit: contain; }
 .brand-name {
   font-family: var(--font-display);
   font-size: 26px;
   line-height: 1;
-  letter-spacing: 0.005em;
   color: var(--tx);
 }
 .brand-ver {
@@ -141,27 +165,39 @@ body {
   font-weight: 400;
   font-size: 14px;
   color: var(--muted);
-  margin-left: 4px;
+  margin-left: 6px;
 }
-.top-pills { display: flex; gap: 10px; }
+.top-pills { display: flex; gap: 9px; }
 .pill {
   display: inline-flex; align-items: center;
-  padding: 8px 15px;
+  padding: 8px 14px;
   border-radius: 999px;
-  background: var(--surface-1);
-  border: 1px solid var(--surface-3);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02)), rgba(20, 20, 19, 0.78);
+  border: 1px solid var(--border);
+  box-shadow: var(--spec-rim);
   color: var(--tx-2);
-  font-size: 13.5px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 500;
   line-height: 1;
+  transition: transform 600ms var(--ease-spring), border-color 180ms ease;
+}
+.pill:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+.pill.caps {
+  font-family: var(--font-caps);
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  font-weight: 400;
+  padding: 7px 14px 6px;
+  color: var(--amber-hi);
+  border-color: rgba(212, 143, 58, 0.32);
 }
 
 /* ------------------------------------------------------------------ heading block */
 .kicker {
-  font-size: 12.5px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--font-caps);
+  font-size: 16px;
+  letter-spacing: 0.12em;
   color: var(--amber);
 }
 h1.title {
@@ -169,34 +205,18 @@ h1.title {
   font-family: var(--font-display);
   font-weight: 700;
   font-style: italic;
-  font-size: 68px;
-  line-height: 1.06;
-  letter-spacing: -0.01em;
+  font-size: 66px;
+  line-height: 1.05;
+  letter-spacing: -0.015em;
   color: var(--tx);
 }
 h1.title .accent { color: var(--amber-hi); }
 .subtitle {
-  margin-top: 18px;
-  max-width: 1100px;
-  font-size: 21px;
-  line-height: 1.42;
+  margin-top: 16px;
+  max-width: 1120px;
+  font-size: 20.5px;
+  line-height: 1.44;
   color: var(--muted);
-}
-
-/* ------------------------------------------------------------------ cards */
-.card {
-  background: var(--surface-1);
-  border: 1px solid var(--surface-3);
-  border-radius: var(--radius-card);
-}
-.card.glass {
-  background: rgba(20, 20, 19, 0.72);
-  border-color: var(--border);
-  backdrop-filter: blur(14px);
-}
-.card.amber {
-  background: rgba(212, 143, 58, 0.09);
-  border-color: rgba(212, 143, 58, 0.28);
 }
 
 /* ------------------------------------------------------------------ stats */
@@ -204,14 +224,14 @@ h1.title .accent { color: var(--amber-hi); }
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
-  margin-top: 28px;
+  margin-top: 26px;
 }
 .stat { padding: 20px 24px 22px; }
 .stat .num {
   font-family: var(--font-display);
   font-weight: 700;
   font-style: italic;
-  font-size: 54px;
+  font-size: 52px;
   line-height: 1;
   color: var(--tx);
 }
@@ -219,128 +239,109 @@ h1.title .accent { color: var(--amber-hi); }
 .stat .num.ok { color: var(--ok); }
 .stat .lbl {
   margin-top: 12px;
-  font-size: 14.5px;
+  font-size: 14px;
   line-height: 1.42;
   color: var(--muted);
 }
 
-/* ------------------------------------------------------------------ two-column main area */
+/* ------------------------------------------------------------------ main two columns */
 .columns {
   display: grid;
-  grid-template-columns: 900px 1fr;
-  gap: 32px;
-  margin-top: 24px;
+  grid-template-columns: 880px 1fr;
+  gap: 28px;
+  margin-top: 22px;
   flex: 1;
   min-height: 0;
+  overflow: hidden;
 }
 
-/* ------------------------------------------------------------------ terminal (MDViewer pre/code block) */
+/* ------------------------------------------------------------------ terminal (single-layer dark surface, no glass-on-glass) */
 .terminal {
   background: var(--code-bg);
-  border: 1px solid var(--surface-3);
+  border: 1px solid var(--border-strong);
   border-radius: 16px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.48);
   overflow: hidden;
   display: flex;
   flex-direction: column;
 }
 .term-bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  display: flex; align-items: center; gap: 8px;
   padding: 13px 18px;
   background: var(--surface-1);
-  border-bottom: 1px solid var(--surface-3);
+  border-bottom: 1px solid var(--border);
 }
 .dot { width: 11px; height: 11px; border-radius: 50%; }
-.dot.r { background: #ff5f57; }
-.dot.y { background: #febc2e; }
-.dot.g { background: #28c840; }
-.term-title { margin-left: 12px; font-family: var(--font-mono); font-size: 13px; color: var(--dim); }
+.dot.r { background: #c96f63; }
+.dot.y { background: #d48f3a; }
+.dot.g { background: #68b07b; }
+.term-title { margin-left: 10px; font-family: var(--font-mono); font-size: 13px; color: var(--dim); }
 .term-body {
-  padding: 18px 22px;
+  padding: 14px 22px 16px;
   font-family: var(--font-mono);
-  font-size: 15px;
-  line-height: 1.5;
+  font-size: 14px;
+  line-height: 1.44;
   white-space: pre-wrap;
   color: var(--tx);
+  flex: 1;
 }
 .term-body .cmd { color: var(--amber-hi); font-weight: 700; }
 .term-body .ok { color: var(--ok); font-weight: 700; }
 .term-body .val { color: var(--tx-2); }
 .term-body .dim { color: var(--dim); }
 
-/* ------------------------------------------------------------------ feature list */
-.features { display: flex; flex-direction: column; gap: 18px; }
+/* ------------------------------------------------------------------ feature list (hairline rows, zero card soup) */
+.features { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 .section-label {
-  font-size: 12.5px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-family: var(--font-caps);
+  font-size: 15px;
+  letter-spacing: 0.11em;
   color: var(--muted);
+  margin-bottom: 4px;
 }
-.feat { display: grid; grid-template-columns: 24px 1fr; gap: 12px; align-items: start; }
+.feat-list { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.feat {
+  display: grid; grid-template-columns: 26px 1fr; gap: 12px; align-items: start;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.feat:last-child { border-bottom: 0; }
 .feat .idx {
   width: 22px; height: 22px; border-radius: 7px;
-  background: rgba(212, 143, 58, 0.16);
+  background: var(--amber-soft);
+  border: 1px solid rgba(212, 143, 58, 0.30);
   color: var(--amber-hi);
-  font-size: 12.5px; font-weight: 600;
+  font-size: 12px; font-weight: 700;
   display: flex; align-items: center; justify-content: center;
-  margin-top: 1px;
+  margin-top: 2px;
 }
-.feat .t { font-size: 16px; font-weight: 700; color: var(--tx); }
-.feat .d { margin-top: 3px; font-size: 14px; line-height: 1.4; color: var(--muted); }
+.feat .t { font-size: 15px; font-weight: 600; color: var(--tx); line-height: 1.25; }
+.feat .d { margin-top: 2px; font-size: 13px; line-height: 1.35; color: var(--muted); }
 
-/* ------------------------------------------------------------------ reusable grid cards */
-.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 26px; }
-.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 26px; }
-.info-card { padding: 22px 24px; }
-.info-card .step {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--amber);
+/* ------------------------------------------------------------------ CSS-first entrance (works even if JS is blocked!) */
+@keyframes riseIn {
+  from { opacity: 0.01; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
 }
-.info-card h3 { margin-top: 10px; font-size: 23px; font-weight: 700; line-height: 1.15; color: var(--tx); }
-.info-card p { margin-top: 10px; font-size: 14px; line-height: 1.44; color: var(--muted); }
-.info-card .code { margin-top: 16px; font-family: var(--font-mono); font-size: 13px; color: var(--tx-2); }
+.anim-in { animation: riseIn 420ms var(--ease-out) both; }
+.d1 { animation-delay: 40ms; }
+.d2 { animation-delay: 90ms; }
+.d3 { animation-delay: 140ms; }
+.d4 { animation-delay: 190ms; }
 
-/* bars (chart slide) */
-.bars { display: flex; flex-direction: column; gap: 8px; margin-top: 22px; }
-.bar-row { padding: 10px 24px 12px; border-radius: 14px; }
-.bar-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
-.bar-name { font-family: var(--font-mono); font-size: 20px; font-weight: 700; color: var(--tx); }
-.bar-desc { margin-left: 14px; font-size: 14px; color: var(--muted); }
-.bar-num { font-size: 14px; color: var(--muted); white-space: nowrap; }
-.bar-num b { color: var(--tx); font-weight: 700; }
-.bar-track { height: 8px; margin-top: 10px; border-radius: 99px; background: #1e1e1c; overflow: hidden; }
-.bar-fill { height: 100%; border-radius: 99px; background: var(--amber-hi); }
-
-/* inline code and links */
-code {
-  padding: 1px 6px;
-  border-radius: 6px;
-  background: var(--surface-2);
-  border: 1px solid var(--surface-3);
-  font-family: var(--font-mono);
-  font-size: 0.92em;
-  color: var(--amber-hi);
-}
-a { color: var(--tx); text-decoration: none; }
-
-/* ------------------------------------------------------------------ footer with ClosedAI credit */
+/* ------------------------------------------------------------------ footer */
 .footer {
   margin-top: auto;
-  padding-top: 14px;
+  padding-top: 16px;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 16px;
-  font-size: 14px;
+  font-size: 13.5px;
   color: var(--muted);
 }
 .footer .left { justify-self: start; }
-.footer .right { justify-self: end; font-family: var(--font-mono); font-size: 13px; color: var(--dim); }
+.footer .right { justify-self: end; font-family: var(--font-mono); font-size: 12.5px; color: var(--dim); }
 .closedai {
   justify-self: center;
   display: inline-flex;
@@ -348,137 +349,131 @@ a { color: var(--tx); text-decoration: none; }
   gap: 8px;
   white-space: nowrap;
 }
-.closedai img { width: 22px; height: 22px; object-fit: contain; }
+.closedai img { width: 21px; height: 21px; object-fit: contain; }
 .closedai b { color: var(--tx); font-weight: 600; }
-.closedai a { color: var(--amber-hi); font-weight: 600; }
+.closedai a { color: var(--amber-hi); font-weight: 600; text-decoration: none; }
 .closedai .sep { color: var(--dim); }
 .closedai .role { color: var(--muted); }
 
-/* optional: compact helper for a note strip */
-.note-strip {
-  margin-top: 16px;
-  padding: 15px 22px;
-  border-radius: 14px;
-  font-size: 15px;
-  color: var(--tx-2);
+/* Accessibility & reduced modes (from jcm-developer/liquid-glass-components v4) */
+@media (prefers-reduced-transparency: reduce) {
+  .lg-card, .pill { background: var(--surface-1) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 }
-.note-strip .ok { color: var(--ok); font-weight: 700; }
+@media (forced-colors: active) {
+  .lg-card, .pill, .terminal { border-color: CanvasText; background: Canvas; color: CanvasText; }
+}
+body.motion-off *, body.low-end * { animation: none !important; transition-duration: 0.04s !important; }
 </style>
 </head>
 <body>
 <div class="slide" id="slide">
 
-  <!-- TOP BAR: ClosedAI mark + wordmark (replace version/label if needed) -->
-  <div class="topbar">
+  <!-- TOP BAR -->
+  <div class="topbar anim-in">
     <div class="brand">
-      <div class="brand-mark"><img src="../assets/closedai-mark-white.png" alt="ClosedAI"></div>
-      <div class="brand-name">ClosedAI <span class="brand-ver">design template</span></div>
+      <div class="brand-mark"><img src="./assets/closedai-mark-white.png" alt="ClosedAI"></div>
+      <div class="brand-name">ClosedAI <span class="brand-ver">design system v2</span></div>
     </div>
     <div class="top-pills">
-      <span class="pill">1600 × 900</span>
+      <span class="pill caps">V2.0 · 2026</span>
       <span class="pill">Liquid Graphite Glass</span>
       <span class="pill">ClosedAI Text + Onest</span>
     </div>
   </div>
 
   <!-- HEADING -->
-  <div class="kicker">closedai · дизайн-система</div>
-  <h1 class="title">Liquid Graphite Glass<br><span class="accent">шаблон слайда 1600×900</span></h1>
-  <div class="subtitle">Графитовые поверхности без синего оттенка, янтарный акцент,<br>ClosedAI Text в заголовках и цифрах, Onest в основном тексте.</div>
+  <div class="kicker anim-in d1">closedai · liquid-glass-motion-design</div>
+  <h1 class="title anim-in d1">Liquid Graphite Glass<br><span class="accent">система v2 · 38 репозиториев</span></h1>
+  <div class="subtitle anim-in d2">Двойная фаска и низкий frost вместо мыльного блюра, CSS-пружины linear(),<br>Onest и ClosedAI Text (inline base64), единый цикл кадра Tempus и строгий антислоп.</div>
 
-  <!-- STATS: sample values, replace with your own -->
+  <!-- STATS -->
   <div class="stats">
-    <div class="card stat"><div class="num">400-700</div><div class="lbl">начертания Onest<br>для основного текста</div></div>
-    <div class="card stat"><div class="num">1.004</div><div class="lbl">ClosedAI Text Bold Italic<br>для заголовков и цифр</div></div>
-    <div class="card stat"><div class="num amber">#d48f3a</div><div class="lbl">янтарный акцент<br>ClosedAI</div></div>
-    <div class="card stat"><div class="num ok">1600×900</div><div class="lbl">холст слайда<br>скриншот при 100%</div></div>
+    <div class="lg-card lg-rim stat anim-in d1"><div class="num" data-count="38">38</div><div class="lbl">проверенных GitHub-репо<br>2026 года (5 категорий)</div></div>
+    <div class="lg-card lg-rim stat anim-in d2"><div class="num" data-count="43">43</div><div class="lbl">zero-dep Liquid Glass<br>компонентов (v4.0)</div></div>
+    <div class="lg-card lg-rim stat amber anim-in d3"><div class="num amber">#d48f3a</div><div class="lbl">янтарный акцент ClosedAI<br>ноль синего (R &gt;= G &gt;= B)</div></div>
+    <div class="lg-card lg-rim stat anim-in d4"><div class="num ok">1 rAF</div><div class="lbl">единый цикл кадра Tempus<br>Lenis → GSAP → WebGL</div></div>
   </div>
 
-  <!-- MAIN TWO COLUMNS: terminal mock + feature list -->
+  <!-- MAIN TWO COLUMNS -->
   <div class="columns">
-    <div class="terminal">
+    <div class="terminal anim-in d3">
       <div class="term-bar">
         <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
-        <span class="term-title">closedai · template.html</span>
+        <span class="term-title">closedai · design-v2 · template.html</span>
       </div>
-      <div class="term-body"><span class="dim">$</span> <span class="cmd">open design/template.html</span>
-layout : <span class="ok">1600 × 900</span>
-theme  : <span class="val">graphite glass · R &gt;= G &gt;= B</span>
-fonts  : <span class="val">Onest 400-700 · ClosedAI Text 1.004</span>
-colors : <span class="val">#090909 · #141413 · #d48f3a</span>
+      <div class="term-body"><span class="dim">$</span> <span class="cmd">load skill liquid-glass-motion-design</span>
+repos  : <span class="ok">38 verified · 8 cloned locally</span>
+glass  : <span class="val">low-frost 8px · double specular rim · zero glass-on-glass</span>
+fonts  : <span class="val">Onest 400-700 · ClosedAI Text 1.004 · Bebas Cyrillic</span>
+spring : <span class="val">CSS linear() 600ms · Motion · GSAP (all plugins free)</span>
+sound  : <span class="val">roier/tono Web Audio (~2.5 KB, 0 mp3)</span>
 
-<span class="dim">$</span> <span class="cmd">screenshot --scale 1</span>
-Done. Slide 1600×900 ready.</div>
+<span class="dim">$</span> <span class="cmd">audit --slop --strict</span>
+<span class="ok">PASS</span> 0 blue bias · 0 emojis · CSS-first fallback OK</div>
     </div>
 
-    <div class="features">
-      <div class="section-label">Что внутри</div>
-      <div class="feat"><div class="idx">1</div><div><div class="t">Токены в :root.</div><div class="d">Цвета, радиусы и шрифты меняются в одном месте.</div></div></div>
-      <div class="feat"><div class="idx">2</div><div><div class="t">База MDViewer.</div><div class="d">Стеклянные карточки, свечение, сетка 48 px, терминал как блок кода.</div></div></div>
-      <div class="feat"><div class="idx">3</div><div><div class="t">Брендинг ClosedAI.</div><div class="d">Знак в шапке и футере, янтарный акцент, подпись проекта.</div></div></div>
-      <div class="feat"><div class="idx">4</div><div><div class="t">Готовые секции.</div><div class="d">Сетки карточек, график и плашка уже описаны в конце файла.</div></div></div>
+    <div class="features anim-in d4">
+      <div class="section-label">Что добавлено в v2</div>
+      <div class="feat-list">
+        <div class="feat"><div class="idx">1</div><div><div class="t">Настоящий материал стекла.</div><div class="d">Низкий frost (2–8 px), двойной rim и фаска ::after.</div></div></div>
+        <div class="feat"><div class="idx">2</div><div><div class="t">Физика и CSS-first отклик.</div><div class="d">Пружина linear() (v4), плюс GSAP, Anime.js и Ola.</div></div></div>
+        <div class="feat"><div class="idx">3</div><div><div class="t">Автономные шрифты.</div><div class="d">fonts-inline + closedai-inline вшиты — без сети и откатов.</div></div></div>
+        <div class="feat"><div class="idx">4</div><div><div class="t">8 скачанных репо локально.</div><div class="d">emilkowalski, gsap-skills, liquid-glass, tempus, tono, kinesis.</div></div></div>
+      </div>
     </div>
   </div>
 
-  <!-- FOOTER: ClosedAI credit (do not remove) -->
-  <div class="footer">
-    <div class="left">ClosedAI · design template</div>
+  <!-- FOOTER (ClosedAI credit preserved) -->
+  <div class="footer anim-in d4">
+    <div class="left">ClosedAI · design-v2 (original preserved)</div>
     <div class="closedai">
-      <img src="../assets/closedai-mark-white.png" alt="ClosedAI">
+      <img src="./assets/closedai-mark-white.png" alt="ClosedAI">
       <b>Проект ClosedAI</b>
       <span class="role">Telegram:</span>
       <a href="https://t.me/closedai_news">@closedai_news</a><span class="role">канал</span>
       <span class="sep">·</span>
       <a href="https://t.me/closed_aibot">@closed_aibot</a><span class="role">бот</span>
     </div>
-    <div class="right">1600 × 900 · PNG</div>
+    <div class="right">1600 × 900 · Liquid Graphite Glass v2</div>
   </div>
 
 </div>
 
-<!--
-  ------------------------------------------------------------------------------
-  OTHER SECTIONS (copy inside .slide, replacing the top content)
+<!-- Progressive JS enhancement from local vendor/ (zero external CDN; CSS-first still works if skipped) -->
+<script src="./vendor/gsap/gsap.min.js"></script>
+<script src="./vendor/ola/ola.min.js"></script>
+<script>
+document.addEventListener("pointermove", e => {
+  const card = e.target.closest && e.target.closest(".lg-card");
+  if (!card) return;
+  const r = card.getBoundingClientRect();
+  card.style.setProperty("--mx", (e.clientX - r.left) + "px");
+  card.style.setProperty("--my", (e.clientY - r.top) + "px");
+});
 
-  THREE-COLUMN CARDS (steps, features, pipeline)
-    <div class="topbar">...</div>
-    <div class="kicker">section label</div>
-    <h1 class="title">Section heading</h1>
-    <div class="subtitle">One or two sentences explaining the section.</div>
-    <div class="grid-3">
-      <div class="card info-card"><div class="step">Step 01</div><h3>Card title</h3><p>Short description of the step or feature.</p><div class="code">code or metric line</div></div>
-      ... 5 more .info-card ...
-    </div>
-    <div class="card amber note-strip"><b>NOTE</b> Summary line with an accent word.</div>
-    <div class="footer">...</div>
+if (!document.body.classList.contains("motion-off") && typeof window.Ola === "function") {
+  document.querySelectorAll("[data-count]").forEach(el => {
+    const target = Number(el.dataset.count);
+    const o = window.Ola({ v: 0 }, 520);
+    o.v = target;
+    const t0 = performance.now();
+    (function tick(now) {
+      if (now - t0 >= 560) { el.textContent = String(target); return; }
+      el.textContent = String(Math.round(o.v));
+      requestAnimationFrame(tick);
+    })(t0);
+  });
+}
 
-  BAR CHART
-    <div class="kicker">chart label</div>
-    <h1 class="title">Chart heading</h1>
-    <div class="bars">
-      <div class="card bar-row">
-        <div class="bar-head">
-          <div><span class="bar-name">category</span><span class="bar-desc">Short description</span></div>
-          <div class="bar-num"><b>17</b> items · <b>49.1%</b></div>
-        </div>
-        <div class="bar-track"><div class="bar-fill" style="width:49.1%"></div></div>
-      </div>
-      ... more .bar-row, set .bar-fill width in percent ...
-    </div>
-    <div class="footer">...</div>
-
-  TWO-COLUMN CARDS (safety, comparison, rollback)
-    <div class="kicker">section label</div>
-    <h1 class="title">Section heading</h1>
-    <div class="grid-2">
-      <div class="card info-card"><div class="step">01</div><h3>Card title</h3><p>Description text.</p><div class="code">metric or command</div></div>
-      ... 3 more .info-card ...
-    </div>
-    <div class="card note-strip">Summary: <span class="ok">accent</span></div>
-    <div class="footer">...</div>
-
-  COMPACT SUMMARY STRIP
-    <div class="card amber note-strip"><b>LABEL</b> Text of the summary line.</div>
--->
+document.documentElement.dataset.engines = JSON.stringify({
+  gsap: !!window.gsap,
+  Ola: typeof window.Ola === "function"
+});
+console.log("[ClosedAI design-v2]", {
+  gsap: !!window.gsap,
+  Ola: typeof window.Ola === "function",
+  fonts: [...document.fonts].filter(f => f.status === "loaded").map(f => f.family)
+});
+</script>
 </body>
 </html>
