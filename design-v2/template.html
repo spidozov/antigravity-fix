@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>ClosedAI · дизайн-шаблон слайда 1600×900</title>
+<!--
+  ClosedAI design template
+  ========================
+  Base: MDViewer graphite glass (Liquid Graphite Glass, R >= G >= B, no blue tint).
+  Brand: ClosedAI (amber #d48f3a, ClosedAI Text Bold Italic 1.004 for display
+         headings and numbers, Onest 400-700 for text, ClosedAI mark in the header
+         and footer, Telegram links @closedai_news / @closed_aibot).
+  Canvas: 1600 x 900 px. Open in a browser and screenshot at 100% scale,
+          or copy a section into a new slide and replace the text.
+
+  Placeholders you normally change:
+    .brand-ver         template label or version
+    .top-pills         format / theme / font pills
+    .kicker            small amber label
+    h1.title           2-line display heading (ClosedAI Text)
+    .subtitle          one or two sentences (Onest)
+    .stats .stat       four stat tiles
+    .terminal          command or code mock
+    .features .feat    four feature bullets
+    .footer            left label + ClosedAI credit + right tagline
+-->
+<style>
+/* ------------------------------------------------------------------ fonts */
+@font-face {
+  font-family: "Onest";
+  src: url("../assets/fonts/Onest[wght].ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "ClosedAI Text";
+  src: url("../assets/fonts/ClosedAIText-BoldItalic.ttf") format("truetype");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* ------------------------------------------------------------------ tokens */
+:root {
+  /* ClosedAI Liquid Graphite Glass */
+  --bg: #090909;
+  --bg-elev: #10100f;
+  --surface-1: #141413;
+  --surface-2: #1c1c1a;
+  --surface-3: #262624;
+  --border: rgba(255, 255, 255, 0.085);
+  --border-strong: rgba(255, 255, 255, 0.15);
+  --tx: #f2f1ee;
+  --tx-2: #c9c7c1;
+  --muted: #8f8d87;
+  --dim: #6d6b66;
+  --amber: #d48f3a;
+  --amber-hi: #e8b86a;
+  --amber-soft: rgba(212, 143, 58, 0.14);
+  --ok: #68b07b;
+  --warn: #c99e63;
+  --danger: #c96f63;
+  --cream: #d9c7a3;
+  --code-bg: #0e0e0d;
+
+  /* MDViewer base (graphite glass layout metrics) */
+  --slide-w: 1600px;
+  --slide-h: 900px;
+  --pad-x: 64px;
+  --pad-y: 54px;
+  --radius-card: 18px;
+  --radius-sm: 12px;
+
+  --font-text: "Onest", "Inter", "Segoe UI Variable", "Segoe UI", sans-serif;
+  --font-display: "ClosedAI Text", "Onest", "Inter", "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", "SF Mono", Consolas, monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: var(--slide-w); height: var(--slide-h); overflow: hidden; }
+body {
+  font-family: var(--font-text);
+  font-weight: 400;
+  color: var(--tx);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  font-synthesis: none;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------------ canvas + mdviewer ambient glass */
+.slide {
+  position: relative;
+  width: var(--slide-w);
+  height: var(--slide-h);
+  padding: var(--pad-y) var(--pad-x);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background:
+    radial-gradient(720px 420px at 8% -6%, rgba(212, 143, 58, 0.17), transparent 62%),
+    radial-gradient(640px 420px at 102% 108%, rgba(232, 184, 106, 0.08), transparent 60%),
+    radial-gradient(500px 300px at 78% 0%, rgba(242, 241, 238, 0.045), transparent 60%),
+    var(--bg);
+}
+.slide::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.55;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: radial-gradient(1200px 760px at 50% 40%, #000 30%, transparent 100%);
+  mask-image: radial-gradient(1200px 760px at 50% 40%, #000 30%, transparent 100%);
+}
+.slide > * { position: relative; z-index: 1; }
+
+/* ------------------------------------------------------------------ top bar */
+.topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 26px; }
+.brand { display: flex; align-items: center; gap: 14px; }
+.brand-mark {
+  width: 46px; height: 46px; border-radius: 13px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--surface-1);
+  border: 1px solid var(--surface-3);
+}
+.brand-mark img { width: 30px; height: 30px; object-fit: contain; }
+.brand-name {
+  font-family: var(--font-display);
+  font-size: 26px;
+  line-height: 1;
+  letter-spacing: 0.005em;
+  color: var(--tx);
+}
+.brand-ver {
+  font-family: var(--font-text);
+  font-weight: 400;
+  font-size: 14px;
+  color: var(--muted);
+  margin-left: 4px;
+}
+.top-pills { display: flex; gap: 10px; }
+.pill {
+  display: inline-flex; align-items: center;
+  padding: 8px 15px;
+  border-radius: 999px;
+  background: var(--surface-1);
+  border: 1px solid var(--surface-3);
+  color: var(--tx-2);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* ------------------------------------------------------------------ heading block */
+.kicker {
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+h1.title {
+  margin-top: 8px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-style: italic;
+  font-size: 68px;
+  line-height: 1.06;
+  letter-spacing: -0.01em;
+  color: var(--tx);
+}
+h1.title .accent { color: var(--amber-hi); }
+.subtitle {
+  margin-top: 18px;
+  max-width: 1100px;
+  font-size: 21px;
+  line-height: 1.42;
+  color: var(--muted);
+}
+
+/* ------------------------------------------------------------------ cards */
+.card {
+  background: var(--surface-1);
+  border: 1px solid var(--surface-3);
+  border-radius: var(--radius-card);
+}
+.card.glass {
+  background: rgba(20, 20, 19, 0.72);
+  border-color: var(--border);
+  backdrop-filter: blur(14px);
+}
+.card.amber {
+  background: rgba(212, 143, 58, 0.09);
+  border-color: rgba(212, 143, 58, 0.28);
+}
+
+/* ------------------------------------------------------------------ stats */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 28px;
+}
+.stat { padding: 20px 24px 22px; }
+.stat .num {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-style: italic;
+  font-size: 54px;
+  line-height: 1;
+  color: var(--tx);
+}
+.stat .num.amber { color: var(--amber-hi); }
+.stat .num.ok { color: var(--ok); }
+.stat .lbl {
+  margin-top: 12px;
+  font-size: 14.5px;
+  line-height: 1.42;
+  color: var(--muted);
+}
+
+/* ------------------------------------------------------------------ two-column main area */
+.columns {
+  display: grid;
+  grid-template-columns: 900px 1fr;
+  gap: 32px;
+  margin-top: 24px;
+  flex: 1;
+  min-height: 0;
+}
+
+/* ------------------------------------------------------------------ terminal (MDViewer pre/code block) */
+.terminal {
+  background: var(--code-bg);
+  border: 1px solid var(--surface-3);
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.term-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 18px;
+  background: var(--surface-1);
+  border-bottom: 1px solid var(--surface-3);
+}
+.dot { width: 11px; height: 11px; border-radius: 50%; }
+.dot.r { background: #ff5f57; }
+.dot.y { background: #febc2e; }
+.dot.g { background: #28c840; }
+.term-title { margin-left: 12px; font-family: var(--font-mono); font-size: 13px; color: var(--dim); }
+.term-body {
+  padding: 18px 22px;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  color: var(--tx);
+}
+.term-body .cmd { color: var(--amber-hi); font-weight: 700; }
+.term-body .ok { color: var(--ok); font-weight: 700; }
+.term-body .val { color: var(--tx-2); }
+.term-body .dim { color: var(--dim); }
+
+/* ------------------------------------------------------------------ feature list */
+.features { display: flex; flex-direction: column; gap: 18px; }
+.section-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.feat { display: grid; grid-template-columns: 24px 1fr; gap: 12px; align-items: start; }
+.feat .idx {
+  width: 22px; height: 22px; border-radius: 7px;
+  background: rgba(212, 143, 58, 0.16);
+  color: var(--amber-hi);
+  font-size: 12.5px; font-weight: 600;
+  display: flex; align-items: center; justify-content: center;
+  margin-top: 1px;
+}
+.feat .t { font-size: 16px; font-weight: 700; color: var(--tx); }
+.feat .d { margin-top: 3px; font-size: 14px; line-height: 1.4; color: var(--muted); }
+
+/* ------------------------------------------------------------------ reusable grid cards */
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 26px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 26px; }
+.info-card { padding: 22px 24px; }
+.info-card .step {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+.info-card h3 { margin-top: 10px; font-size: 23px; font-weight: 700; line-height: 1.15; color: var(--tx); }
+.info-card p { margin-top: 10px; font-size: 14px; line-height: 1.44; color: var(--muted); }
+.info-card .code { margin-top: 16px; font-family: var(--font-mono); font-size: 13px; color: var(--tx-2); }
+
+/* bars (chart slide) */
+.bars { display: flex; flex-direction: column; gap: 8px; margin-top: 22px; }
+.bar-row { padding: 10px 24px 12px; border-radius: 14px; }
+.bar-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.bar-name { font-family: var(--font-mono); font-size: 20px; font-weight: 700; color: var(--tx); }
+.bar-desc { margin-left: 14px; font-size: 14px; color: var(--muted); }
+.bar-num { font-size: 14px; color: var(--muted); white-space: nowrap; }
+.bar-num b { color: var(--tx); font-weight: 700; }
+.bar-track { height: 8px; margin-top: 10px; border-radius: 99px; background: #1e1e1c; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 99px; background: var(--amber-hi); }
+
+/* inline code and links */
+code {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  border: 1px solid var(--surface-3);
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  color: var(--amber-hi);
+}
+a { color: var(--tx); text-decoration: none; }
+
+/* ------------------------------------------------------------------ footer with ClosedAI credit */
+.footer {
+  margin-top: auto;
+  padding-top: 14px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.footer .left { justify-self: start; }
+.footer .right { justify-self: end; font-family: var(--font-mono); font-size: 13px; color: var(--dim); }
+.closedai {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.closedai img { width: 22px; height: 22px; object-fit: contain; }
+.closedai b { color: var(--tx); font-weight: 600; }
+.closedai a { color: var(--amber-hi); font-weight: 600; }
+.closedai .sep { color: var(--dim); }
+.closedai .role { color: var(--muted); }
+
+/* optional: compact helper for a note strip */
+.note-strip {
+  margin-top: 16px;
+  padding: 15px 22px;
+  border-radius: 14px;
+  font-size: 15px;
+  color: var(--tx-2);
+}
+.note-strip .ok { color: var(--ok); font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="slide" id="slide">
+
+  <!-- TOP BAR: ClosedAI mark + wordmark (replace version/label if needed) -->
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark"><img src="../assets/closedai-mark-white.png" alt="ClosedAI"></div>
+      <div class="brand-name">ClosedAI <span class="brand-ver">design template</span></div>
+    </div>
+    <div class="top-pills">
+      <span class="pill">1600 × 900</span>
+      <span class="pill">Liquid Graphite Glass</span>
+      <span class="pill">ClosedAI Text + Onest</span>
+    </div>
+  </div>
+
+  <!-- HEADING -->
+  <div class="kicker">closedai · дизайн-система</div>
+  <h1 class="title">Liquid Graphite Glass<br><span class="accent">шаблон слайда 1600×900</span></h1>
+  <div class="subtitle">Графитовые поверхности без синего оттенка, янтарный акцент,<br>ClosedAI Text в заголовках и цифрах, Onest в основном тексте.</div>
+
+  <!-- STATS: sample values, replace with your own -->
+  <div class="stats">
+    <div class="card stat"><div class="num">400-700</div><div class="lbl">начертания Onest<br>для основного текста</div></div>
+    <div class="card stat"><div class="num">1.004</div><div class="lbl">ClosedAI Text Bold Italic<br>для заголовков и цифр</div></div>
+    <div class="card stat"><div class="num amber">#d48f3a</div><div class="lbl">янтарный акцент<br>ClosedAI</div></div>
+    <div class="card stat"><div class="num ok">1600×900</div><div class="lbl">холст слайда<br>скриншот при 100%</div></div>
+  </div>
+
+  <!-- MAIN TWO COLUMNS: terminal mock + feature list -->
+  <div class="columns">
+    <div class="terminal">
+      <div class="term-bar">
+        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+        <span class="term-title">closedai · template.html</span>
+      </div>
+      <div class="term-body"><span class="dim">$</span> <span class="cmd">open design/template.html</span>
+layout : <span class="ok">1600 × 900</span>
+theme  : <span class="val">graphite glass · R &gt;= G &gt;= B</span>
+fonts  : <span class="val">Onest 400-700 · ClosedAI Text 1.004</span>
+colors : <span class="val">#090909 · #141413 · #d48f3a</span>
+
+<span class="dim">$</span> <span class="cmd">screenshot --scale 1</span>
+Done. Slide 1600×900 ready.</div>
+    </div>
+
+    <div class="features">
+      <div class="section-label">Что внутри</div>
+      <div class="feat"><div class="idx">1</div><div><div class="t">Токены в :root.</div><div class="d">Цвета, радиусы и шрифты меняются в одном месте.</div></div></div>
+      <div class="feat"><div class="idx">2</div><div><div class="t">База MDViewer.</div><div class="d">Стеклянные карточки, свечение, сетка 48 px, терминал как блок кода.</div></div></div>
+      <div class="feat"><div class="idx">3</div><div><div class="t">Брендинг ClosedAI.</div><div class="d">Знак в шапке и футере, янтарный акцент, подпись проекта.</div></div></div>
+      <div class="feat"><div class="idx">4</div><div><div class="t">Готовые секции.</div><div class="d">Сетки карточек, график и плашка уже описаны в конце файла.</div></div></div>
+    </div>
+  </div>
+
+  <!-- FOOTER: ClosedAI credit (do not remove) -->
+  <div class="footer">
+    <div class="left">ClosedAI · design template</div>
+    <div class="closedai">
+      <img src="../assets/closedai-mark-white.png" alt="ClosedAI">
+      <b>Проект ClosedAI</b>
+      <span class="role">Telegram:</span>
+      <a href="https://t.me/closedai_news">@closedai_news</a><span class="role">канал</span>
+      <span class="sep">·</span>
+      <a href="https://t.me/closed_aibot">@closed_aibot</a><span class="role">бот</span>
+    </div>
+    <div class="right">1600 × 900 · PNG</div>
+  </div>
+
+</div>
+
+<!--
+  ------------------------------------------------------------------------------
+  OTHER SECTIONS (copy inside .slide, replacing the top content)
+
+  THREE-COLUMN CARDS (steps, features, pipeline)
+    <div class="topbar">...</div>
+    <div class="kicker">section label</div>
+    <h1 class="title">Section heading</h1>
+    <div class="subtitle">One or two sentences explaining the section.</div>
+    <div class="grid-3">
+      <div class="card info-card"><div class="step">Step 01</div><h3>Card title</h3><p>Short description of the step or feature.</p><div class="code">code or metric line</div></div>
+      ... 5 more .info-card ...
+    </div>
+    <div class="card amber note-strip"><b>NOTE</b> Summary line with an accent word.</div>
+    <div class="footer">...</div>
+
+  BAR CHART
+    <div class="kicker">chart label</div>
+    <h1 class="title">Chart heading</h1>
+    <div class="bars">
+      <div class="card bar-row">
+        <div class="bar-head">
+          <div><span class="bar-name">category</span><span class="bar-desc">Short description</span></div>
+          <div class="bar-num"><b>17</b> items · <b>49.1%</b></div>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:49.1%"></div></div>
+      </div>
+      ... more .bar-row, set .bar-fill width in percent ...
+    </div>
+    <div class="footer">...</div>
+
+  TWO-COLUMN CARDS (safety, comparison, rollback)
+    <div class="kicker">section label</div>
+    <h1 class="title">Section heading</h1>
+    <div class="grid-2">
+      <div class="card info-card"><div class="step">01</div><h3>Card title</h3><p>Description text.</p><div class="code">metric or command</div></div>
+      ... 3 more .info-card ...
+    </div>
+    <div class="card note-strip">Summary: <span class="ok">accent</span></div>
+    <div class="footer">...</div>
+
+  COMPACT SUMMARY STRIP
+    <div class="card amber note-strip"><b>LABEL</b> Text of the summary line.</div>
+-->
+</body>
+</html>
