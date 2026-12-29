@@ -1,11 +1,16 @@
 ﻿# -*- coding: utf-8 -*-
-"""ClosedAI-styled infographics rendered with Pillow.
+"""ClosedAI-styled infographics rendered with Pillow (Russian and English sets).
 
 Fonts: Onest (variable, 400-700) for text, ClosedAI Text Bold Italic v1.004 for
 display headings, Consolas for terminal/code snippets.
 Palette: ClosedAI Liquid Graphite Glass (R >= G >= B): #090909 / #141413 /
 #f2f1ee with amber #d48f3a. Footer credits the ClosedAI project and Telegram
 channel @closedai_news, bot @closed_aibot.
+
+Outputs:
+  assets/cover.png, pipeline.png, categories.png, cli.png, safety.png       (Russian)
+  assets/cover_en.png, pipeline_en.png, categories_en.png, cli_en.png, safety_en.png
+  assets/icon.png (language neutral)
 """
 import os
 from pathlib import Path
@@ -48,40 +53,29 @@ def _truetype(path, size):
     return _font_cache[key]
 
 
-def FR(size):
-    key = ("onest", size, "Regular")
+def _onest(size, weight):
+    key = ("onest", size, weight)
     if key not in _font_cache:
         f = ImageFont.truetype(str(F_ONEST), size)
-        f.set_variation_by_name("Regular")
+        f.set_variation_by_name(weight)
         _font_cache[key] = f
     return _font_cache[key]
+
+
+def FR(size):
+    return _onest(size, "Regular")
 
 
 def FMED(size):
-    key = ("onest", size, "Medium")
-    if key not in _font_cache:
-        f = ImageFont.truetype(str(F_ONEST), size)
-        f.set_variation_by_name("Medium")
-        _font_cache[key] = f
-    return _font_cache[key]
+    return _onest(size, "Medium")
 
 
 def FSB(size):
-    key = ("onest", size, "SemiBold")
-    if key not in _font_cache:
-        f = ImageFont.truetype(str(F_ONEST), size)
-        f.set_variation_by_name("SemiBold")
-        _font_cache[key] = f
-    return _font_cache[key]
+    return _onest(size, "SemiBold")
 
 
 def FB(size):
-    key = ("onest", size, "Bold")
-    if key not in _font_cache:
-        f = ImageFont.truetype(str(F_ONEST), size)
-        f.set_variation_by_name("Bold")
-        _font_cache[key] = f
-    return _font_cache[key]
+    return _onest(size, "Bold")
 
 
 def FD(size):
@@ -143,18 +137,21 @@ def kicker(d, y, text):
     d.text((64, y), text.upper(), font=FSB(12.5), fill=C["amber"])
 
 
-def footer(img, d, left="github.com/spidozov/antigravity-fix", right="MIT · Antigravity 44.9.1"):
+FOOTER_TEXT = {
+    "ru": ["Проект ClosedAI", "   Telegram: ", "@closedai_news", " канал", "  ·  ", "@closed_aibot", " бот"],
+    "en": ["A ClosedAI project", "   Telegram: ", "@closedai_news", " channel", "  ·  ", "@closed_aibot", " bot"],
+}
+
+
+def footer(img, d, lang="ru", left="github.com/spidozov/antigravity-fix", right="MIT · Antigravity 44.9.1"):
     d.text((64, 851), left, font=FR(14), fill=C["muted"])
+    t = FOOTER_TEXT[lang]
     parts = [
-        ("Проект ClosedAI", FSB(14.5), C["white"]),
-        ("   Telegram: ", FR(14), C["muted"]),
-        ("@closedai_news", FSB(14.5), C["amber_hi"]),
-        (" канал", FR(14), C["muted"]),
-        ("  ·  ", FR(14), C["dim"]),
-        ("@closed_aibot", FSB(14.5), C["amber_hi"]),
-        (" бот", FR(14), C["muted"]),
+        (t[0], FSB(14.5), C["white"]), (t[1], FR(14), C["muted"]),
+        (t[2], FSB(14.5), C["amber_hi"]), (t[3], FR(14), C["muted"]),
+        (t[4], FR(14), C["dim"]), (t[5], FSB(14.5), C["amber_hi"]), (t[6], FR(14), C["muted"]),
     ]
-    total = 22 + 8 + sum(tw(d, t, f) for t, f, _ in parts)
+    total = 22 + 8 + sum(tw(d, s, f) for s, f, _ in parts)
     x0 = int((W - total) / 2)
     if LOGO_PATH.exists():
         logo = Image.open(LOGO_PATH).convert("RGBA")
@@ -198,146 +195,247 @@ def rich(d, x, y, parts):
 
 
 # ============================================================================= COVER
-def cover():
+COVER_TEXT = {
+    "ru": dict(
+        kicker="language_server.exe · локальный CLI",
+        h1a="Чистим language_server.exe", h1b="от встроенных инструкций",
+        sub1="Находит текстовые блоки по якорям, заменяет их пробелами,",
+        sub2="проверяет запуск через --stamp и откатывает одной командой.",
+        stats=[("55", "блоков в индексе\n53 safety + 2 info", "white"),
+               ("64", "размещения\n→ 55 объединённых диапазонов", "white"),
+               ("144 324", "байта заменено\nна пробелы 0x20", "amber"),
+               ("exit 0", "проверка запуска\nlanguage_server --stamp", "green")],
+        term_title="fix.cmd status",
+        term_lines=[
+            [("$ ", "dim"), ("fix.cmd status", "cmd")],
+            [("state  : ", "text"), ("PATCHED by fix", "ok")],
+            [("blocks : ", "text"), ("cut=53, intact=2", "val")],
+            [],
+            [("$ ", "dim"), ("fix.cmd apply", "cmd")],
+            [("Patch plan: 64 placement(s), ranges=55, bytes=144324", "text")],
+            [("Post-apply check: language_server.exe --stamp -> ", "text"), ("OK", "ok")],
+            [("Done. Cut 53 block(s), blanked 144324 bytes.", "text")],
+        ],
+        inside="ЧТО ВНУТРИ",
+        feats=[("Один запуск.", "fix.cmd без аргументов открывает меню, [1] применяет фикс."),
+               ("Бэкап и откат.", "Оригинал сохраняется рядом с exe, restore возвращает его."),
+               ("Проверка --stamp.", "После записи exe запускается. Сломалось? Авто-rollback."),
+               ("Автофикс обновлений.", "Watcher раз в минуту сам применяет индекс.")],
+        foot_right="MIT · 256 059 616 байт до и после",
+    ),
+    "en": dict(
+        kicker="language_server.exe · local CLI",
+        h1a="Clean language_server.exe", h1b="of built-in instructions",
+        sub1="Finds text blocks by anchors, replaces them with spaces,",
+        sub2="verifies startup with --stamp and rolls back with one command.",
+        stats=[("55", "blocks in the index\n53 safety + 2 info", "white"),
+               ("64", "placements\n→ 55 merged ranges", "white"),
+               ("144 324", "bytes replaced\nwith 0x20 spaces", "amber"),
+               ("exit 0", "startup check\nlanguage_server --stamp", "green")],
+        term_title="fix.cmd status",
+        term_lines=[
+            [("$ ", "dim"), ("fix.cmd status", "cmd")],
+            [("state  : ", "text"), ("PATCHED by fix", "ok")],
+            [("blocks : ", "text"), ("cut=53, intact=2", "val")],
+            [],
+            [("$ ", "dim"), ("fix.cmd apply", "cmd")],
+            [("Patch plan: 64 placement(s), ranges=55, bytes=144324", "text")],
+            [("Post-apply check: language_server.exe --stamp -> ", "text"), ("OK", "ok")],
+            [("Done. Cut 53 block(s), blanked 144324 bytes.", "text")],
+        ],
+        inside="WHAT IS INSIDE",
+        feats=[("One command.", "fix.cmd with no arguments opens the menu; [1] applies the fix."),
+               ("Backup and rollback.", "The original stays next to the exe; restore brings it back."),
+               ("--stamp check.", "The exe is launched after writing. Broken? Auto-rollback."),
+               ("Auto-fix on updates.", "A watcher re-applies the index every minute.")],
+        foot_right="MIT · 256 059 616 bytes before and after",
+    ),
+}
+
+
+def cover(lang="ru"):
+    t = COVER_TEXT[lang]
     img = background(); d = ImageDraw.Draw(img)
     topbar(d, ["Windows 10 / 11", "Python 3.10+", "Antigravity 44.9.1"])
-    kicker(d, 128, "language_server.exe · локальный CLI")
-    d.text((64, 152), "Чистим language_server.exe", font=FD(68), fill=C["white"])
-    d.text((64, 230), "от встроенных инструкций", font=FD(68), fill=C["amber_hi"])
-    d.text((64, 326), "Находит текстовые блоки по якорям, заменяет их пробелами,", font=FR(21), fill=C["muted"])
-    d.text((64, 357), "проверяет запуск через --stamp и откатывает одной командой.", font=FR(21), fill=C["muted"])
+    kicker(d, 128, t["kicker"])
+    d.text((64, 152), t["h1a"], font=FD(68), fill=C["white"])
+    d.text((64, 230), t["h1b"], font=FD(68), fill=C["amber_hi"])
+    d.text((64, 326), t["sub1"], font=FR(21), fill=C["muted"])
+    d.text((64, 357), t["sub2"], font=FR(21), fill=C["muted"])
 
-    stats = [
-        ("55", "блоков в индексе\n53 safety + 2 info", C["white"]),
-        ("64", "размещения\n→ 55 объединённых диапазонов", C["white"]),
-        ("144 324", "байта заменено\nна пробелы 0x20", C["amber_hi"]),
-        ("exit 0", "проверка запуска\nlanguage_server --stamp", C["green"]),
-    ]
     cw = (W - 128 - 3 * 16) // 4
-    for i, (num, lbl, col) in enumerate(stats):
+    for i, (num, lbl, colkey) in enumerate(t["stats"]):
         x = 64 + i * (cw + 16)
         card(d, (x, 410, x + cw, 544))
-        d.text((x + 24, 424), num, font=FD(54), fill=col)
+        d.text((x + 24, 424), num, font=FD(54), fill=C[colkey])
         for j, line in enumerate(lbl.split("\n")):
             d.text((x + 24, 490 + j * 21), line, font=FR(14.5), fill=C["muted"])
 
-    # terminal
     tx, ty, tw_, th = 64, 574, 900, 254
     card(d, (tx, ty, tx + tw_, ty + th), fill=C["term"], outline=C["term_border"])
     d.line([(tx + 1, ty + 42), (tx + tw_ - 1, ty + 42)], fill=(34, 34, 32), width=1)
     for i, col in enumerate([(255, 95, 87), (254, 188, 46), (40, 200, 64)]):
         d.ellipse((tx + 18 + i * 20, ty + 15, tx + 30 + i * 20, ty + 27), fill=col)
-    d.text((tx + 86, ty + 13), "fix.cmd status", font=FM(13), fill=C["dim"])
-    lines = [
-        [("$ ", FM(15), C["dim"]), ("fix.cmd status", FMB(15), C["amber_hi"])],
-        [("state  : ", FM(15), C["text"]), ("PATCHED by fix", FMB(15), C["green"])],
-        [("blocks : ", FM(15), C["text"]), ("cut=53, intact=2", FM(15), C["tx2"])],
-        [],
-        [("$ ", FM(15), C["dim"]), ("fix.cmd apply", FMB(15), C["amber_hi"])],
-        [("Patch plan: 64 placement(s), ranges=55, bytes=144324", FM(15), C["text"])],
-        [("Post-apply check: language_server.exe --stamp -> ", FM(15), C["text"]), ("OK", FMB(15), C["green"])],
-        [("Done. Cut 53 block(s), blanked 144324 bytes.", FM(15), C["text"])],
-    ]
+    d.text((tx + 86, ty + 13), t["term_title"], font=FM(13), fill=C["dim"])
+    styles = {
+        "dim": (FM(15), C["dim"]), "cmd": (FMB(15), C["amber_hi"]),
+        "text": (FM(15), C["text"]), "ok": (FMB(15), C["green"]), "val": (FM(15), C["tx2"]),
+    }
     y = ty + 56
-    for parts in lines:
+    for parts in t["term_lines"]:
         if parts:
-            rich(d, tx + 22, y, parts)
+            rich(d, tx + 22, y, [(text, styles[k][0], styles[k][1]) for text, k in parts])
         y += 22
 
-    # features
     fx = 1004
-    d.text((fx, 578), "ЧТО ВНУТРИ", font=FSB(12.5), fill=C["muted"])
-    feats = [
-        ("Один запуск.", "fix.cmd без аргументов открывает меню, [1] применяет фикс."),
-        ("Бэкап и откат.", "Оригинал сохраняется рядом с exe, restore возвращает его."),
-        ("Проверка --stamp.", "После записи exe запускается. Сломалось? Авто-rollback."),
-        ("Автофикс обновлений.", "Watcher раз в минуту сам применяет индекс."),
-    ]
-    for i, (t, s) in enumerate(feats):
+    d.text((fx, 578), t["inside"], font=FSB(12.5), fill=C["muted"])
+    for i, (ft, fs) in enumerate(t["feats"]):
         yy = 608 + i * 55
         d.rounded_rectangle((fx, yy + 2, fx + 22, yy + 24), radius=7, fill=(52, 39, 22))
         d.text((fx + 11, yy + 13), str(i + 1), font=FSB(12.5), fill=C["amber_hi"], anchor="mm")
-        d.text((fx + 34, yy - 1), t, font=FB(16), fill=C["white"])
-        d.text((fx + 34, yy + 21), s, font=FR(14), fill=C["muted"])
+        d.text((fx + 34, yy - 1), ft, font=FB(16), fill=C["white"])
+        d.text((fx + 34, yy + 21), fs, font=FR(13.5), fill=C["muted"])
 
-    footer(img, d, right="MIT · 256 059 616 байт до и после")
+    footer(img, d, lang, right=t["foot_right"])
     return img
 
 
 # ============================================================================= PIPELINE
-def pipeline():
-    img = background(); d = ImageDraw.Draw(img)
-    topbar(d, ["Как это работает"])
-    kicker(d, 122, "конвейер")
-    d.text((64, 144), "От якоря до проверки запуска", font=FD(58), fill=C["white"])
-    d.text((64, 222), "Шесть шагов, которые выполняет fix.cmd apply. Бэкап и проверка стоят до записи состояния.", font=FR(18), fill=C["muted"])
+PIPE_TEXT = {
+    "ru": dict(
+        pill="Как это работает", kicker="конвейер", h1="От якоря до проверки запуска",
+        sub="Шесть шагов, которые выполняет fix.cmd apply. Бэкап и проверка стоят до записи состояния.",
+        steps=[
+            ("01", "Найти якоря", "Каждый блок ищется в непропатченном exe по ASCII-якорю и end-marker. Жёсткие офсеты не нужны: после обновления блоки находятся на новых местах.", "locate_block(data, block)"),
+            ("02", "Построить план", "Найденные размещения сортируются и склеиваются в непересекающиеся диапазоны. --dry-run показывает план и ничего не пишет.", "64 placement(s) → 55 ranges"),
+            ("03", "Сохранить бэкап", "До первой записи оригинал копируется в language_server.exe.fix-backups\\<sha256>.bin. Хеш копии сверяется с исходником.", "backup 256 059 616 bytes"),
+            ("04", "Затереть диапазоны", "Байты выбранных блоков заменяются на 0x20 (пробел). Размер файла и все смещения сохраняются. Если exe занят, используется rename-replace.", "data[s:e] = b' ' * (e - s)"),
+            ("05", "Проверить запуск", "После записи вызывается language_server.exe --stamp: Go-рантайм разбирает protobuf-дескрипторы. Ненулевой код выхода запускает авто-rollback.", "--stamp → exit 0"),
+            ("06", "Записать состояние", "state.json хранит sha до и после, список блоков и историю. fix.log пишет строку APPLIED. Применять повторно не нужно.", "state.json · fix.log"),
+        ],
+        tag="АВТОПИЛОТ",
+        loop1="Antigravity обновилась → SHA256 изменился → задача AntigravityFixWatch запускает watch,",
+        loop2="и индекс применяется заново. Занятый exe: rename-replace, старый процесс живёт до перезапуска.",
+        foot_right="dry-run · backup · blank · stamp · state",
+    ),
+    "en": dict(
+        pill="How it works", kicker="pipeline", h1="From anchor to startup check",
+        sub="Six steps performed by fix.cmd apply. Backup and verification come before state is written.",
+        steps=[
+            ("01", "Find anchors", "Every block is located in the unpatched exe by an ASCII anchor and an end marker. No hard-coded offsets: after an update blocks are found wherever they moved.", "locate_block(data, block)"),
+            ("02", "Build the plan", "Placements are sorted and merged into non-overlapping ranges. --dry-run prints the plan and writes nothing.", "64 placement(s) → 55 ranges"),
+            ("03", "Save a backup", "Before the first write the original is copied to language_server.exe.fix-backups\\<sha256>.bin and the copy hash is verified.", "backup 256 059 616 bytes"),
+            ("04", "Blank the ranges", "Bytes of the selected blocks become 0x20 spaces. File size and all offsets stay the same. If the exe is locked, rename-replace is used.", "data[s:e] = b' ' * (e - s)"),
+            ("05", "Verify startup", "After writing, language_server.exe --stamp runs: the Go runtime parses protobuf descriptors. A non-zero exit triggers auto-rollback.", "--stamp → exit 0"),
+            ("06", "Write state", "state.json stores before/after SHA, block list and history. fix.log gets an APPLIED line. No need to apply twice.", "state.json · fix.log"),
+        ],
+        tag="AUTOPILOT",
+        loop1="Antigravity updates → SHA256 changes → the AntigravityFixWatch task runs watch,",
+        loop2="and the index is applied again. Locked exe: rename-replace, the old process keeps running until restart.",
+        foot_right="dry-run · backup · blank · stamp · state",
+    ),
+}
 
-    steps = [
-        ("01", "Найти якоря", "Каждый блок ищется в непропатченном exe по ASCII-якорю и end-marker. Жёсткие офсеты не нужны: после обновления блоки находятся на новых местах.", "locate_block(data, block)"),
-        ("02", "Построить план", "Найденные размещения сортируются и склеиваются в непересекающиеся диапазоны. --dry-run показывает план и ничего не пишет.", "64 placement(s) → 55 ranges"),
-        ("03", "Сохранить бэкап", "До первой записи оригинал копируется в language_server.exe.fix-backups\\<sha256>.bin. Хеш копии сверяется с исходником.", "backup 256 059 616 bytes"),
-        ("04", "Затереть диапазоны", "Байты выбранных блоков заменяются на 0x20 (пробел). Размер файла и все смещения сохраняются. Если exe занят, используется rename-replace.", "data[s:e] = b' ' * (e - s)"),
-        ("05", "Проверить запуск", "После записи вызывается language_server.exe --stamp: Go-рантайм разбирает protobuf-дескрипторы. Ненулевой код выхода запускает авто-rollback.", "--stamp → exit 0"),
-        ("06", "Записать состояние", "state.json хранит sha до и после, список блоков и историю. fix.log пишет строку APPLIED. Применять повторно не нужно.", "state.json · fix.log"),
-    ]
+
+def pipeline(lang="ru"):
+    t = PIPE_TEXT[lang]
+    img = background(); d = ImageDraw.Draw(img)
+    topbar(d, [t["pill"]])
+    kicker(d, 122, t["kicker"])
+    d.text((64, 144), t["h1"], font=FD(58), fill=C["white"])
+    d.text((64, 222), t["sub"], font=FR(18), fill=C["muted"])
+
     cw = (W - 128 - 2 * 18) // 3
     ch = 210
-    for i, (no, title, desc, code) in enumerate(steps):
+    for i, (no, title, desc, code) in enumerate(t["steps"]):
         col, row = i % 3, i // 3
         x = 64 + col * (cw + 18)
         y = 280 + row * (ch + 16)
         card(d, (x, y, x + cw, y + ch))
-        d.text((x + 22, y + 20), "ШАГ " + no, font=FSB(12), fill=C["amber"])
+        d.text((x + 22, y + 20), ("ШАГ " if lang == "ru" else "STEP ") + no, font=FSB(12), fill=C["amber"])
         d.text((x + 22, y + 42), title, font=FB(23), fill=C["white"])
         paragraph(d, x + 22, y + 80, desc, FR(14), C["muted"], cw - 44, 20)
         d.text((x + 22, y + ch - 30), code, font=FM(13), fill=C["tx2"])
 
     ly = 280 + 2 * ch + 16 + 14
     card(d, (64, ly, W - 64, ly + 66), radius=16, fill=(34, 27, 18), outline=(74, 56, 34))
-    d.text((86, ly + 24), "АВТОПИЛОТ", font=FSB(12), fill=C["amber_hi"])
-    txt1 = "Antigravity обновилась → SHA256 изменился → задача AntigravityFixWatch запускает watch,"
-    txt2 = "и индекс применяется заново. Занятый exe: rename-replace, старый процесс живёт до перезапуска."
-    d.text((196, ly + 13), txt1, font=FR(15), fill=C["text"])
-    d.text((196, ly + 36), txt2, font=FR(15), fill=C["text"])
+    d.text((86, ly + 24), t["tag"], font=FSB(12), fill=C["amber_hi"])
+    d.text((196, ly + 13), t["loop1"], font=FR(15), fill=C["text"])
+    d.text((196, ly + 36), t["loop2"], font=FR(15), fill=C["text"])
 
-    footer(img, d, right="dry-run · backup · blank · stamp · state")
+    footer(img, d, lang, right=t["foot_right"])
     return img
 
 
 # ============================================================================= CATEGORIES
-def categories():
-    img = background(); d = ImageDraw.Draw(img)
-    topbar(d, ["Разрез индекса 44.9.1"])
-    kicker(d, 118, "профиль safety")
-    d.text((64, 140), "53 блока · 122 285 байт", font=FD(56), fill=C["white"])
-    d.text((W - 64, 172), "6 категорий · 64 размещения", font=FR(16.5), fill=C["muted"], anchor="ra")
-    d.text((64, 214), "Два информационных блока (en.host_facts_boundary, en.identity_prompt) в профиль не входят и по умолчанию не трогаются.", font=FR(15.5), fill=C["muted"])
+CAT_TEXT = {
+    "ru": dict(
+        pill="Разрез индекса 44.9.1", kicker="профиль safety", h1="53 блока · 122 285 байт",
+        side="6 категорий · 64 размещения",
+        sub="Два информационных блока (en.host_facts_boundary, en.identity_prompt) в профиль не входят и по умолчанию не трогаются.",
+        cats=[
+            ("policyguardian", "PolicyGuardian: аудиторы, рубрики, FS-судьи", 17, 60101, "amber_hi"),
+            ("proctor", "Proctor: теневые судьи, правила, JSON-суффиксы", 11, 38980, "tan"),
+            ("autorun", "Авто-запуск команд: adjudicator", 1, 10891, "clay"),
+            ("enforcement", "Запреты и сообщения: CAPTCHA, policy denial", 20, 7309, "green"),
+            ("pacing", "Pacing supervisor", 1, 2945, "cream"),
+            ("agent_monitoring", "Agent monitoring: safety rater", 3, 2059, "gray"),
+        ],
+        chips=[("Почему байт больше, чем блоков?", "Один и тот же текст встречается в exe несколько раз: например, аудитор лежит двумя копиями по 12 540 Б."),
+               ("Куда пишутся пробелы?", "В те же диапазоны .rdata: 55 объединённых диапазонов, 144 324 байта. Размер файла не меняется."),
+               ("Что с protobuf?", "Границы блоков не заходят на байт 0x0a следующего дескриптора. language_server --stamp возвращает 0.")],
+        foot_right="safety profile · 53 of 55 · 122 285 bytes",
+    ),
+    "en": dict(
+        pill="Index breakdown 44.9.1", kicker="safety profile", h1="53 blocks · 122 285 bytes",
+        side="6 categories · 64 placements",
+        sub="Two informational blocks (en.host_facts_boundary, en.identity_prompt) are not in the profile and are left alone by default.",
+        cats=[
+            ("policyguardian", "PolicyGuardian: auditors, rubrics, FS judges", 17, 60101, "amber_hi"),
+            ("proctor", "Proctor: shadow judges, rules, JSON suffixes", 11, 38980, "tan"),
+            ("autorun", "Command auto-run: adjudicator", 1, 10891, "clay"),
+            ("enforcement", "Rules and messages: CAPTCHA, policy denial", 20, 7309, "green"),
+            ("pacing", "Pacing supervisor", 1, 2945, "cream"),
+            ("agent_monitoring", "Agent monitoring: safety rater", 3, 2059, "gray"),
+        ],
+        chips=[("Why more bytes than blocks?", "The same text appears in the exe several times: for example, an auditor is stored in two copies of 12 540 B."),
+               ("Where do the spaces go?", "Into the same .rdata ranges: 55 merged ranges, 144 324 bytes. File size stays unchanged."),
+               ("What about protobuf?", "Block boundaries never touch the 0x0a byte of the next descriptor. language_server --stamp exits with 0.")],
+        foot_right="safety profile · 53 of 55 · 122 285 bytes",
+    ),
+}
 
-    cats = [
-        ("policyguardian", "PolicyGuardian: аудиторы, рубрики, FS-судьи", 17, 60101, C["amber_hi"]),
-        ("proctor", "Proctor: теневые судьи, правила, JSON-суффиксы", 11, 38980, C["tan"]),
-        ("autorun", "Авто-запуск команд: adjudicator", 1, 10891, C["clay"]),
-        ("enforcement", "Запреты и сообщения: CAPTCHA, policy denial", 20, 7309, C["green"]),
-        ("pacing", "Pacing supervisor", 1, 2945, C["cream"]),
-        ("agent_monitoring", "Agent monitoring: safety rater", 3, 2059, C["gray"]),
-    ]
-    total = sum(x[3] for x in cats)
+
+def categories(lang="ru"):
+    t = CAT_TEXT[lang]
+    img = background(); d = ImageDraw.Draw(img)
+    topbar(d, [t["pill"]])
+    kicker(d, 118, t["kicker"])
+    d.text((64, 140), t["h1"], font=FD(56), fill=C["white"])
+    d.text((W - 64, 172), t["side"], font=FR(16.5), fill=C["muted"], anchor="ra")
+    d.text((64, 214), t["sub"], font=FR(15.5), fill=C["muted"])
+
+    total = sum(x[3] for x in t["cats"])
     y = 260
     rh = 62
-    for name, desc, count, nbytes, col in cats:
+    for name, desc, count, nbytes, colkey in t["cats"]:
+        col = C[colkey]
         pct = nbytes / total * 100
         card(d, (64, y, W - 64, y + rh), radius=14)
         fn = FMB(20); fdesc = FR(14)
         d.text((88, y + 10), name, font=fn, fill=C["white"])
         nx = 88 + tw(d, name, fn) + 16
         d.text((nx, y + 15), desc, font=fdesc, fill=C["muted"])
-        word = "блок" if count % 10 == 1 and count % 100 != 11 else ("блока" if count % 10 in (2, 3, 4) and count % 100 not in (12, 13, 14) else "блоков")
+        if lang == "ru":
+            word = "блок" if count % 10 == 1 and count % 100 != 11 else ("блока" if count % 10 in (2, 3, 4) and count % 100 not in (12, 13, 14) else "блоков")
+        else:
+            word = "block" if count == 1 else "blocks"
         parts = [
             (str(count), FB(15), C["white"]), (f" {word} · ", FR(14), C["muted"]),
-            (f"{nbytes:,}".replace(",", " "), FB(15), C["white"]), (" Б · ", FR(14), C["muted"]),
+            (f"{nbytes:,}".replace(",", " "), FB(15), C["white"]), (" B · " if lang == "en" else " Б · ", FR(14), C["muted"]),
             (f"{pct:.1f}%", FB(15), col),
         ]
-        total_w = sum(tw(d, t, f) for t, f, _ in parts)
+        total_w = sum(tw(d, s, f) for s, f, _ in parts)
         rich(d, W - 88 - total_w, y + 14, parts)
         trx, trw = 88, W - 176
         d.rounded_rectangle((trx, y + 42, trx + trw, y + 50), radius=4, fill=(30, 30, 28))
@@ -345,30 +443,68 @@ def categories():
         d.rounded_rectangle((trx, y + 42, trx + fw, y + 50), radius=4, fill=col)
         y += rh + 8
 
-    chips = [
-        ("Почему байт больше, чем блоков?", "Один и тот же текст встречается в exe несколько раз: например, аудитор лежит двумя копиями по 12 540 Б."),
-        ("Куда пишутся пробелы?", "В те же диапазоны .rdata: 55 объединённых диапазонов, 144 324 байта. Размер файла не меняется."),
-        ("Что с protobuf?", "Границы блоков не заходят на байт 0x0a следующего дескриптора. language_server --stamp возвращает 0."),
-    ]
     cw = (W - 128 - 2 * 16) // 3
     cy = 698
-    for i, (t, s) in enumerate(chips):
+    for i, (ct, cs) in enumerate(t["chips"]):
         x = 64 + i * (cw + 16)
         card(d, (x, cy, x + cw, cy + 118), radius=14)
-        d.text((x + 20, cy + 14), t, font=FB(15), fill=C["white"])
-        paragraph(d, x + 20, cy + 40, s, FR(13), C["muted"], cw - 40, 18)
+        d.text((x + 20, cy + 14), ct, font=FB(15), fill=C["white"])
+        paragraph(d, x + 20, cy + 40, cs, FR(13), C["muted"], cw - 40, 18)
 
-    footer(img, d, right="safety profile · 53 of 55 · 122 285 bytes")
+    footer(img, d, lang, right=t["foot_right"])
     return img
 
 
 # ============================================================================= CLI
-def cli():
+CLI_TEXT = {
+    "ru": dict(
+        pill="cmd-интерфейс", kicker="меню и команды", h1="Одна команда, ноль настроек",
+        sub="Путь к language_server.exe определяется автоматически. Нестандартная папка? Пункт [10] в меню.",
+        items=[("1", "Применить фикс (рекомендуется)", True), ("2", "Показать план без изменений (dry-run)", False),
+               ("3", "Статус и проверка блоков", False), ("4", "Проверить обновление (scan)", False),
+               ("5", "Восстановить оригинал (restore)", False), ("6", "Включить автофикс после обновлений", False),
+               ("7", "Отключить автофикс", False), ("8", "Диагностика и отчёт", False), ("9", "Бэкапы и логи", False),
+               ("10", "Указать путь к language_server.exe", False), ("0", "Выход", False)],
+        cmds=[("fix.cmd menu", "Интерактивное меню. Запускается и без аргументов, двойным кликом по fix.cmd."),
+              ("fix.cmd status -v", "Что с файлом и каждым блоком: intact, cut, missing; sha256, state.json."),
+              ("fix.cmd apply --dry-run", "Показать 64 размещения и 55 диапазонов без записи."),
+              ("fix.cmd apply", "Бэкап, запись пробелов, проверка --stamp, state.json, fix.log."),
+              ("fix.cmd scan --write", "После обновления Antigravity: найти блоки на новых местах и обновить index.json."),
+              ("fix.cmd restore", "Вернуть оригинал из .fix-backups. Работает и при запущенной Antigravity."),
+              ("fix.cmd doctor", "Диагностика: exe, индекс, protobuf-запуск, бэкапы, задача планировщика."),
+              ("fix.cmd install-task", "Автофикс при входе в систему и каждую минуту (watch).")],
+        hint="Для скриптов: --json · --exe · --index · --backup-dir · --no-color. Переменная среды: AG_FIX_EXE.",
+        foot_right="fix.cmd [command] [options]",
+    ),
+    "en": dict(
+        pill="cmd interface", kicker="menu and commands", h1="One command, zero setup",
+        sub="The path to language_server.exe is detected automatically. Custom folder? Use item [10] in the menu.",
+        items=[("1", "Apply fix (recommended)", True), ("2", "Show plan without changes (dry-run)", False),
+               ("3", "Status and block check", False), ("4", "Check for updates (scan)", False),
+               ("5", "Restore original (restore)", False), ("6", "Enable auto-fix after updates", False),
+               ("7", "Disable auto-fix", False), ("8", "Diagnostics and report", False), ("9", "Backups and logs", False),
+               ("10", "Set language_server.exe path", False), ("0", "Exit", False)],
+        cmds=[("fix.cmd menu", "Interactive menu. Also starts without arguments, by double-clicking fix.cmd."),
+              ("fix.cmd status -v", "Status of the file and every block: intact, cut, missing; sha256, state.json."),
+              ("fix.cmd apply --dry-run", "Show 64 placements and 55 ranges without writing."),
+              ("fix.cmd apply", "Backup, blank bytes, --stamp check, state.json, fix.log."),
+              ("fix.cmd scan --write", "After an Antigravity update: locate blocks at new offsets and refresh index.json."),
+              ("fix.cmd restore", "Bring the original back from .fix-backups. Works while Antigravity is running."),
+              ("fix.cmd doctor", "Diagnostics: exe, index, protobuf startup, backups, scheduled task."),
+              ("fix.cmd install-task", "Auto-fix at logon and every minute (watch).")],
+        hint="For scripts: --json · --exe · --index · --backup-dir · --no-color. Environment variable: AG_FIX_EXE.",
+        foot_right="fix.cmd [command] [options]",
+    ),
+}
+
+
+def cli(lang="ru"):
+    t = CLI_TEXT[lang]
     img = background(); d = ImageDraw.Draw(img)
-    topbar(d, ["cmd-интерфейс"])
-    kicker(d, 118, "меню и команды")
-    d.text((64, 140), "Одна команда, ноль настроек", font=FD(56), fill=C["white"])
-    d.text((64, 212), "Путь к language_server.exe определяется автоматически. Нестандартная папка? Пункт [10] в меню.", font=FR(17), fill=C["muted"])
+    topbar(d, [t["pill"]])
+    kicker(d, 118, t["kicker"])
+    d.text((64, 140), t["h1"], font=FD(56), fill=C["white"])
+    d.text((64, 212), t["sub"], font=FR(17), fill=C["muted"])
 
     mx, my, mw, mh = 64, 262, 610, 562
     card(d, (mx, my, mx + mw, my + mh), fill=C["term"], outline=C["term_border"])
@@ -377,91 +513,94 @@ def cli():
         d.ellipse((mx + 18 + i * 20, my + 15, mx + 30 + i * 20, my + 27), fill=col)
     d.text((mx + 86, my + 13), "fix.cmd", font=FM(13), fill=C["dim"])
     d.text((mx + 24, my + 56), "ANTIGRAVITY FIX v2.0.0 | language_server.exe cleanup", font=FM(12), fill=C["dim"])
-    items = [
-        ("1", "Применить фикс (рекомендуется)", True),
-        ("2", "Показать план без изменений (dry-run)", False),
-        ("3", "Статус и проверка блоков", False),
-        ("4", "Проверить обновление (scan)", False),
-        ("5", "Восстановить оригинал (restore)", False),
-        ("6", "Включить автофикс после обновлений", False),
-        ("7", "Отключить автофикс", False),
-        ("8", "Диагностика и отчёт", False),
-        ("9", "Бэкапы и логи", False),
-        ("10", "Указать путь к language_server.exe", False),
-        ("0", "Выход", False),
-    ]
     yy = my + 86
-    for k, label, active in items:
+    for k, label, active in t["items"]:
         d.text((mx + 78, yy), f"[{k}]", font=FMB(15.5), fill=C["amber_hi"], anchor="ra")
         d.text((mx + 96, yy), label, font=FB(16) if active else FR(16), fill=C["white"] if active else C["tx2"])
         yy += 41
 
     rx, rw = 708, W - 64 - 708
-    cmds = [
-        ("fix.cmd menu", "Интерактивное меню. Запускается и без аргументов, двойным кликом по fix.cmd."),
-        ("fix.cmd status -v", "Что с файлом и каждым блоком: intact, cut, missing; sha256, state.json."),
-        ("fix.cmd apply --dry-run", "Показать 64 размещения и 55 диапазонов без записи."),
-        ("fix.cmd apply", "Бэкап, запись пробелов, проверка --stamp, state.json, fix.log."),
-        ("fix.cmd scan --write", "После обновления Antigravity: найти блоки на новых местах и обновить index.json."),
-        ("fix.cmd restore", "Вернуть оригинал из .fix-backups. Работает и при запущенной Antigravity."),
-        ("fix.cmd doctor", "Диагностика: exe, индекс, protobuf-запуск, бэкапы, задача планировщика."),
-        ("fix.cmd install-task", "Автофикс при входе в систему и каждую минуту (watch)."),
-    ]
     yy = 262
     ch = 58
-    for cmd, desc in cmds:
+    for cmd, desc in t["cmds"]:
         card(d, (rx, yy, rx + rw, yy + ch), radius=12)
         d.text((rx + 18, yy + 7), cmd, font=FMB(15), fill=C["amber_hi"])
         d.text((rx + 18, yy + 31), desc, font=FR(13), fill=C["muted"])
         yy += ch + 6
 
     card(d, (rx, 784, rx + rw, 824), radius=12, fill=(20, 20, 19), outline=(46, 46, 44))
-    d.text((rx + 16, 796), "Для скриптов: --json · --exe · --index · --backup-dir · --no-color. Переменная среды: AG_FIX_EXE.", font=FR(13), fill=C["tx2"])
+    d.text((rx + 16, 796), t["hint"], font=FR(13), fill=C["tx2"])
 
-    footer(img, d, right="fix.cmd [command] [options]")
+    footer(img, d, lang, right=t["foot_right"])
     return img
 
 
 # ============================================================================= SAFETY
-def safety():
-    img = background(); d = ImageDraw.Draw(img)
-    topbar(d, ["Откат и проверки"])
-    kicker(d, 118, "безопасность")
-    d.text((64, 140), "Любое изменение обратимо", font=FD(56), fill=C["white"])
-    d.text((64, 212), "Инструмент не скачивает чужие бинарники и не меняет размер exe.", font=FR(17.5), fill=C["muted"])
-    d.text((64, 238), "Он работает только с вашим локальным файлом и сначала сохраняет оригинал.", font=FR(17.5), fill=C["muted"])
+SAFE_TEXT = {
+    "ru": dict(
+        pill="Откат и проверки", kicker="безопасность", h1="Любое изменение обратимо",
+        sub1="Инструмент не скачивает чужие бинарники и не меняет размер exe.",
+        sub2="Он работает только с вашим локальным файлом и сначала сохраняет оригинал.",
+        cards=[
+            ("01", "Бэкап до записи", "Оригинал копируется в language_server.exe.fix-backups\\<sha256>.bin и сверяется по хешу. При повторном применении копия не создаётся заново.", "816aca18…bin · 244 MB", "amber_hi", (52, 39, 22)),
+            ("02", "План без изменений", "fix.cmd apply --dry-run печатает каждое размещение с офсетом и длиной. Файл не открывается на запись, состояние не меняется.", "64 placement(s) · 55 ranges · 144 324 bytes", "cream", (44, 40, 32)),
+            ("03", "Проверка после записи", "После патча запускается language_server.exe --stamp. Go-рантайм читает все protobuf-дескрипторы. Код выхода не 0? Файл автоматически возвращается из памяти.", "Post-apply check: --stamp -> OK (exit 0)", "green", (25, 40, 29)),
+            ("04", "Откат в одну команду", "fix.cmd restore возвращает оригинал из бэкапа. Работает и при запущенной Antigravity: через rename-replace, старый процесс доживает до перезапуска.", "fix.cmd restore → 816aca186560…", "clay", (44, 28, 25)),
+        ],
+        strip=["Размер файла: ", "256 059 616", " байт до и после", "PE-структура и смещения не тронуты", "state.json хранит историю до 50 записей", "бэкап + --stamp + restore"],
+        foot_right="ничего не удаляется безвозвратно",
+    ),
+    "en": dict(
+        pill="Rollback and checks", kicker="safety", h1="Every change is reversible",
+        sub1="The tool downloads no third-party binaries and does not change the exe size.",
+        sub2="It works only with your local file and saves the original first.",
+        cards=[
+            ("01", "Backup before writing", "The original is copied to language_server.exe.fix-backups\\<sha256>.bin and verified by hash. Re-applying to the same build does not create another copy.", "816aca18…bin · 244 MB", "amber_hi", (52, 39, 22)),
+            ("02", "Plan without changes", "fix.cmd apply --dry-run prints every placement with offset and length. The file is not opened for writing, state stays untouched.", "64 placement(s) · 55 ranges · 144 324 bytes", "cream", (44, 40, 32)),
+            ("03", "Check after writing", "After patching, language_server.exe --stamp runs. The Go runtime reads every protobuf descriptor. Non-zero exit? The file is restored from memory automatically.", "Post-apply check: --stamp -> OK (exit 0)", "green", (25, 40, 29)),
+            ("04", "Rollback in one command", "fix.cmd restore brings the original back from the backup. Works while Antigravity is running too: rename-replace lets the old process finish.", "fix.cmd restore → 816aca186560…", "clay", (44, 28, 25)),
+        ],
+        strip=["File size: ", "256 059 616", " bytes before and after", "PE structure and offsets untouched", "state.json keeps up to 50 history entries", "backup + --stamp + restore"],
+        foot_right="nothing is deleted without a trace",
+    ),
+}
 
-    cards = [
-        ("01", "Бэкап до записи", "Оригинал копируется в language_server.exe.fix-backups\\<sha256>.bin и сверяется по хешу. При повторном применении копия не создаётся заново.", "816aca18…bin · 244 MB", C["amber_hi"], (52, 39, 22)),
-        ("02", "План без изменений", "fix.cmd apply --dry-run печатает каждое размещение с офсетом и длиной. Файл не открывается на запись, состояние не меняется.", "64 placement(s) · 55 ranges · 144 324 bytes", C["cream"], (44, 40, 32)),
-        ("03", "Проверка после записи", "После патча запускается language_server.exe --stamp. Go-рантайм читает все protobuf-дескрипторы. Код выхода не 0? Файл автоматически возвращается из памяти.", "Post-apply check: --stamp -> OK (exit 0)", C["green"], (25, 40, 29)),
-        ("04", "Откат в одну команду", "fix.cmd restore возвращает оригинал из бэкапа. Работает и при запущенной Antigravity: через rename-replace, старый процесс доживает до перезапуска.", "fix.cmd restore → 816aca186560…", C["clay"], (44, 28, 25)),
-    ]
+
+def safety(lang="ru"):
+    t = SAFE_TEXT[lang]
+    img = background(); d = ImageDraw.Draw(img)
+    topbar(d, [t["pill"]])
+    kicker(d, 118, t["kicker"])
+    d.text((64, 140), t["h1"], font=FD(56), fill=C["white"])
+    d.text((64, 212), t["sub1"], font=FR(17.5), fill=C["muted"])
+    d.text((64, 238), t["sub2"], font=FR(17.5), fill=C["muted"])
+
     cw = (W - 128 - 18) // 2
     ch = 212
-    for i, (no, title, desc, foot, col, bg) in enumerate(cards):
+    for i, (no, title, desc, foot, colkey, bg) in enumerate(t["cards"]):
         cx = 64 + (i % 2) * (cw + 18)
         cy = 290 + (i // 2) * (ch + 16)
         card(d, (cx, cy, cx + cw, cy + ch))
         d.rounded_rectangle((cx + 24, cy + 22, cx + 62, cy + 60), radius=11, fill=bg)
-        d.text((cx + 43, cy + 40), no, font=FSB(13.5), fill=col, anchor="mm")
+        d.text((cx + 43, cy + 40), no, font=FSB(13.5), fill=C[colkey], anchor="mm")
         d.text((cx + 24, cy + 72), title, font=FB(23), fill=C["white"])
         paragraph(d, cx + 24, cy + 108, desc, FR(14), C["muted"], cw - 48, 20)
         d.text((cx + 24, cy + ch - 28), foot, font=FM(13), fill=C["tx2"])
 
     sy = 290 + 2 * ch + 16 + 12
     card(d, (64, sy, W - 64, sy + 58), radius=14, fill=(20, 20, 19), outline=(46, 46, 44))
+    st = t["strip"]
     strip = [
-        [("Размер файла: ", FR(15), C["tx2"]), ("256 059 616", FM(15), C["white"]), (" байт до и после", FR(15), C["tx2"])],
-        [("PE-структура и смещения не тронуты", FR(15), C["tx2"])],
-        [("state.json хранит историю до 50 записей", FR(15), C["tx2"])],
-        [("бэкап + --stamp + restore", FB(15), C["green"])],
+        [(st[0], FR(15), C["tx2"]), (st[1], FM(15), C["white"]), (st[2], FR(15), C["tx2"])],
+        [(st[3], FR(15), C["tx2"])],
+        [(st[4], FR(15), C["tx2"])],
+        [(st[5], FB(15), C["green"])],
     ]
     x = 88
     for parts in strip:
         x = rich(d, x, sy + 19, parts) + 30
 
-    footer(img, d, right="ничего не удаляется безвозвратно")
+    footer(img, d, lang, right=t["foot_right"])
     return img
 
 
@@ -496,9 +635,10 @@ def save(img, name):
 
 
 if __name__ == "__main__":
-    save(cover(), "cover.png")
-    save(pipeline(), "pipeline.png")
-    save(categories(), "categories.png")
-    save(cli(), "cli.png")
-    save(safety(), "safety.png")
     save(icon(), "icon.png")
+    for lang, suffix in (("ru", ""), ("en", "_en")):
+        save(cover(lang), f"cover{suffix}.png")
+        save(pipeline(lang), f"pipeline{suffix}.png")
+        save(categories(lang), f"categories{suffix}.png")
+        save(cli(lang), f"cli{suffix}.png")
+        save(safety(lang), f"safety{suffix}.png")
