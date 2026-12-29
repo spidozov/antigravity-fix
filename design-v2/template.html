@@ -120,9 +120,11 @@ body {
   background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgba(232, 184, 106, 0.10), transparent 64%);
   transition: opacity 200ms ease;
 }
-.lg-card:hover { border-color: var(--border-strong); }
-.lg-card:hover::before { opacity: 1; }
-.lg-card:active { transform: scale(0.99); }
+@media (hover: hover) and (pointer: fine) {
+  .lg-card:hover { border-color: var(--border-strong); }
+  .lg-card:hover::before { opacity: 1; }
+}
+.lg-card:active { transform: scale(1.015); }
 .lg-card.amber {
   background: linear-gradient(180deg, rgba(232, 184, 106, 0.12) 0%, rgba(212, 143, 58, 0.04) 100%), rgba(20, 20, 19, 0.76);
   border-color: rgba(212, 143, 58, 0.30);
@@ -181,7 +183,9 @@ body {
   line-height: 1;
   transition: transform 600ms var(--ease-spring), border-color 180ms ease;
 }
-.pill:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+@media (hover: hover) and (pointer: fine) {
+  .pill:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+}
 .pill.caps {
   font-family: var(--font-caps);
   font-size: 15px;
@@ -355,12 +359,19 @@ h1.title .accent { color: var(--amber-hi); }
 .closedai .sep { color: var(--dim); }
 .closedai .role { color: var(--muted); }
 
-/* Accessibility & reduced modes (from jcm-developer/liquid-glass-components v4) */
+/* 4 mandatory accessibility fallbacks (jcm-developer/liquid-glass-components v4) */
 @media (prefers-reduced-transparency: reduce) {
   .lg-card, .pill { background: var(--surface-1) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 }
+@media (prefers-contrast: more) {
+  .lg-card, .pill, .terminal { background: var(--surface-1) !important; outline: 2px solid currentColor; box-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .anim-in { animation: none !important; opacity: 1 !important; transform: none !important; }
+  .lg-card, .pill { transition: opacity 150ms ease !important; }
+}
 @media (forced-colors: active) {
-  .lg-card, .pill, .terminal { border-color: CanvasText; background: Canvas; color: CanvasText; }
+  .lg-card, .pill, .terminal { border-color: CanvasText; background: Canvas; color: CanvasText; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 }
 body.motion-off *, body.low-end * { animation: none !important; transition-duration: 0.04s !important; }
 </style>
@@ -371,7 +382,7 @@ body.motion-off *, body.low-end * { animation: none !important; transition-durat
   <!-- TOP BAR -->
   <div class="topbar anim-in">
     <div class="brand">
-      <div class="brand-mark"><img src="./assets/closedai-mark-white.png" alt="ClosedAI"></div>
+      <div class="brand-mark"><img src="./assets/closedai-mark-white.png" width="29" height="29" alt="ClosedAI"></div>
       <div class="brand-name">ClosedAI <span class="brand-ver">design system v2</span></div>
     </div>
     <div class="top-pills">
@@ -382,13 +393,13 @@ body.motion-off *, body.low-end * { animation: none !important; transition-durat
   </div>
 
   <!-- HEADING -->
-  <div class="kicker anim-in d1">closedai · liquid-glass-motion-design</div>
-  <h1 class="title anim-in d1">Liquid Graphite Glass<br><span class="accent">система v2 · 38 репозиториев</span></h1>
-  <div class="subtitle anim-in d2">Двойная фаска и низкий frost вместо мыльного блюра, CSS-пружины linear(),<br>Onest и ClosedAI Text (inline base64), единый цикл кадра Tempus и строгий антислоп.</div>
+  <div class="kicker anim-in d1">closedai · liquid-glass-motion-design v3.0</div>
+  <h1 class="title anim-in d1">Liquid Graphite Glass<br><span class="accent">система v3 · 43 репозитория</span></h1>
+  <div class="subtitle anim-in d2">Оптическая линза и низкий frost вместо мыльного блюра, критически демпфированные пружины ζ ∈ [0.85, 1.0],<br>Onest и ClosedAI (inline base64), единый цикл кадра Tempus и строгий антислоп.</div>
 
   <!-- STATS -->
   <div class="stats">
-    <div class="lg-card lg-rim stat anim-in d1"><div class="num" data-count="38">38</div><div class="lbl">проверенных GitHub-репо<br>2026 года (5 категорий)</div></div>
+    <div class="lg-card lg-rim stat anim-in d1"><div class="num" data-count="43">43</div><div class="lbl">склонированных GitHub-репо<br>в D:\Projects\design-repos\</div></div>
     <div class="lg-card lg-rim stat anim-in d2"><div class="num" data-count="43">43</div><div class="lbl">zero-dep Liquid Glass<br>компонентов (v4.0)</div></div>
     <div class="lg-card lg-rim stat amber anim-in d3"><div class="num amber">#d48f3a</div><div class="lbl">янтарный акцент ClosedAI<br>ноль синего (R &gt;= G &gt;= B)</div></div>
     <div class="lg-card lg-rim stat anim-in d4"><div class="num ok">1 rAF</div><div class="lbl">единый цикл кадра Tempus<br>Lenis → GSAP → WebGL</div></div>
@@ -401,24 +412,24 @@ body.motion-off *, body.low-end * { animation: none !important; transition-durat
         <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
         <span class="term-title">closedai · design-v2 · template.html</span>
       </div>
-      <div class="term-body"><span class="dim">$</span> <span class="cmd">load skill liquid-glass-motion-design</span>
-repos  : <span class="ok">38 verified · 8 cloned locally</span>
-glass  : <span class="val">low-frost 8px · double specular rim · zero glass-on-glass</span>
-fonts  : <span class="val">Onest 400-700 · ClosedAI Text 1.004 · Bebas Cyrillic</span>
-spring : <span class="val">CSS linear() 600ms · Motion · GSAP (all plugins free)</span>
+      <div class="term-body"><span class="dim">$</span> <span class="cmd">load skill liquid-glass-motion-design@3.0</span>
+repos  : <span class="ok">43 / 43 cloned with .git &amp; read from source</span>
+glass  : <span class="val">low-frost 8px · Snell SDF · SVG mask-image · 4 a11y</span>
+fonts  : <span class="val">Onest 400-700 · ClosedAI · Bebas Cyrillic · swap</span>
+spring : <span class="val">linear() 600ms · ζ=0.91–0.999 · GSAP 3.15 all free</span>
 sound  : <span class="val">roier/tono Web Audio (~2.5 KB, 0 mp3)</span>
 
 <span class="dim">$</span> <span class="cmd">audit --slop --strict</span>
-<span class="ok">PASS</span> 0 blue bias · 0 emojis · CSS-first fallback OK</div>
+<span class="ok">PASS</span> 0 blue bias · 0 emojis · 0 raw layout reads in loop</div>
     </div>
 
     <div class="features anim-in d4">
-      <div class="section-label">Что добавлено в v2</div>
+      <div class="section-label">Что добавлено в v3</div>
       <div class="feat-list">
-        <div class="feat"><div class="idx">1</div><div><div class="t">Настоящий материал стекла.</div><div class="d">Низкий frost (2–8 px), двойной rim и фаска ::after.</div></div></div>
-        <div class="feat"><div class="idx">2</div><div><div class="t">Физика и CSS-first отклик.</div><div class="d">Пружина linear() (v4), плюс GSAP, Anime.js и Ola.</div></div></div>
-        <div class="feat"><div class="idx">3</div><div><div class="t">Автономные шрифты.</div><div class="d">fonts-inline + closedai-inline вшиты — без сети и откатов.</div></div></div>
-        <div class="feat"><div class="idx">4</div><div><div class="t">8 скачанных репо локально.</div><div class="d">emilkowalski, gsap-skills, liquid-glass, tempus, tono, kinesis.</div></div></div>
+        <div class="feat"><div class="idx">1</div><div><div class="t">Настоящий материал стекла.</div><div class="d">Низкий frost (2–8 px), двойной rim и 4 a11y-фолбэка.</div></div></div>
+        <div class="feat"><div class="idx">2</div><div><div class="t">Оптическая математика и ζ-пружины.</div><div class="d">Сборка правил из peel-ui, Analog-UI и emilkowalski.</div></div></div>
+        <div class="feat"><div class="idx">3</div><div><div class="t">Автономные шрифты без сдвигов.</div><div class="d">inline woff2, tabular-nums, width/height на img.</div></div></div>
+        <div class="feat"><div class="idx">4</div><div><div class="t">43 / 43 репо прочитаны вживую.</div><div class="d">Полная база API, багов WebKit/Metal и GLSL в REFERENCES.md.</div></div></div>
       </div>
     </div>
   </div>
@@ -427,7 +438,7 @@ sound  : <span class="val">roier/tono Web Audio (~2.5 KB, 0 mp3)</span>
   <div class="footer anim-in d4">
     <div class="left">ClosedAI · design-v2 (original preserved)</div>
     <div class="closedai">
-      <img src="./assets/closedai-mark-white.png" alt="ClosedAI">
+      <img src="./assets/closedai-mark-white.png" width="21" height="21" alt="ClosedAI">
       <b>Проект ClosedAI</b>
       <span class="role">Telegram:</span>
       <a href="https://t.me/closedai_news">@closedai_news</a><span class="role">канал</span>
@@ -443,13 +454,27 @@ sound  : <span class="val">roier/tono Web Audio (~2.5 KB, 0 mp3)</span>
 <script src="./vendor/gsap/gsap.min.js"></script>
 <script src="./vendor/ola/ola.min.js"></script>
 <script>
+// Cache card rects outside pointermove (zero forced reflow per frame — tempus/satus/Analog-UI rule)
+const lgCards = [...document.querySelectorAll(".lg-card")];
+const cardRects = new WeakMap();
+function cacheRects() {
+  for (const c of lgCards) cardRects.set(c, c.getBoundingClientRect());
+}
+if ("ResizeObserver" in window) {
+  const ro = new ResizeObserver(cacheRects);
+  ro.observe(document.documentElement);
+}
+window.addEventListener("resize", cacheRects, { passive: true });
+cacheRects();
+
 document.addEventListener("pointermove", e => {
   const card = e.target.closest && e.target.closest(".lg-card");
   if (!card) return;
-  const r = card.getBoundingClientRect();
+  const r = cardRects.get(card);
+  if (!r) return;
   card.style.setProperty("--mx", (e.clientX - r.left) + "px");
   card.style.setProperty("--my", (e.clientY - r.top) + "px");
-});
+}, { passive: true });
 
 if (!document.body.classList.contains("motion-off") && typeof window.Ola === "function") {
   document.querySelectorAll("[data-count]").forEach(el => {
