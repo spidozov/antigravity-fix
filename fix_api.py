@@ -11,11 +11,13 @@ Does NOT patch any Antigravity binaries. Manages:
 from __future__ import annotations
 
 import argparse
+import base64
 import getpass
 import json
 import os
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -385,13 +387,17 @@ def cmd_relay(args: argparse.Namespace) -> int:
         relay.run_server(port=port)
         return 0
     if action == "install":
-        res = relay.install(port=port)
+        res = relay.install(port=port, restart=bool(getattr(args, "restart", False)))
         if getattr(args, "json", False):
             print(json.dumps(res, ensure_ascii=False, indent=2))
         else:
             print(f"Relay install ({res.get('url')}):")
             print(f"  autostart: {res.get('autostart')}")
-            print(f"  started:   {res.get('started')}")
+            print(f"  started:   {res.get('started')} (managed={res.get('managed')})")
+            if "restarted" in res:
+                print(f"  restarted: {res.get('restarted')}")
+            if res.get("error"):
+                print(f"  error:     {res.get('error')}")
             print(f"  env:       {res.get('env')} ({relay.ENV_NAME}={res.get('url')})")
             print(f"  proxyUrl:  {res.get('gateway_proxy')} (reloaded={res.get('reloaded')})")
         return 0 if res.get("started") else 1
@@ -528,25 +534,160 @@ def cmd_setup(args: argparse.Namespace) -> int:
     return rc_ver
 
 
+RESTART_PS = r"""
+$ErrorActionPreference = 'SilentlyContinue'
+$log = Join-Path $env:APPDATA 'agy-byom\antigravity-relaunch.log'
+function Write-RLog([string]$m) {
+  try {
+    $dir = Split-Path -Parent $log
+    if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
+    Add-Content -Path $log -Value ("[{0}] {1}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $m) -Encoding UTF8
+  } catch {}
+}
+Write-RLog 'restart requested'
+$env:AG_LS_PROXY = __RELAY__
+# 1) polite close of the main window(s)
+Get-Process -Name Antigravity -ErrorAction SilentlyContinue | ForEach-Object {
+  if ($_.MainWindowHandle -ne 0) { [void]$_.CloseMainWindow() }
+}
+$deadline = (Get-Date).AddSeconds(10)
+while ((Get-Date) -lt $deadline) {
+  if (-not (Get-Process -Name Antigravity -ErrorAction SilentlyContinue)) { break }
+  Start-Sleep -Milliseconds 400
+}
+# 2) force-stop leftovers (Electron helpers and the old language server)
+Get-Process -Name Antigravity,language_server -ErrorAction SilentlyContinue | ForEach-Object {
+  try { $_.Kill() } catch {}
+}
+$deadline = (Get-Date).AddSeconds(10)
+while ((Get-Date) -lt $deadline) {
+  if (-not (Get-Process -Name Antigravity,language_server -ErrorAction SilentlyContinue)) { break }
+  Start-Sleep -Milliseconds 300
+}
+$left = @(Get-Process -Name Antigravity,language_server -ErrorAction SilentlyContinue).Count
+if ($left -gt 0) { Write-RLog "failed: $left process(es) still alive"; exit 3 }
+Write-RLog 'processes stopped; launching Antigravity'
+$launch = __LAUNCH__
+if (-not (Test-Path $launch)) { Write-RLog "failed: launcher not found: $launch"; exit 4 }
+Start-Process -FilePath $launch -WindowStyle Hidden
+exit 0
+"""
+
+
+def _ps_quote(value: str) -> str:
+    return "'" + str(value).replace("'", "''") + "'"
+
+
+def _build_restart_script(relay_url: str, launch_script: Path) -> str:
+    return (
+        RESTART_PS.replace("__RELAY__", _ps_quote(relay_url)).replace(
+            "__LAUNCH__", _ps_quote(str(launch_script))
+        )
+    )
+
+
+def _is_admin() -> bool:
+    if os.name != "nt":
+        return False
+    try:
+        import ctypes
+
+        return bool(ctypes.windll.shell32.IsUserAnAdmin())
+    except Exception:
+        return False
+
+
+def _antigravity_running() -> bool:
+    try:
+        proc = subprocess.run(
+            ["tasklist", "/FI", "IMAGENAME eq Antigravity.exe", "/FO", "CSV", "/NH"],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            stdin=subprocess.DEVNULL,
+            timeout=8,
+            creationflags=_NO_WINDOW,
+        )
+        return b"Antigravity.exe" in (proc.stdout or b"")
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
 def cmd_restart(args: argparse.Namespace) -> int:
+    """Close Antigravity (WM_CLOSE, then kill leftovers) and reopen it.
+
+    Antigravity runs elevated because of the RUNASADMIN compatibility flag, so
+    a non-elevated fix.cmd asks for one UAC confirmation and performs the close
+    and relaunch in an elevated helper.  Waits until the old processes are gone
+    (Electron allows only one instance) and launches via launch-antigravity.cmd
+    with AG_LS_PROXY set to the relay URL.
+    """
     if os.name != "nt":
         print("Restart helper is Windows-only.")
         return 1
     if not getattr(args, "yes", False) and sys.stdin.isatty():
-        ans = input("Terminate and relaunch Antigravity via launch-antigravity.cmd? [y/N]: ").strip().lower()
+        ans = input("Restart Antigravity (close and reopen)? [y/N]: ").strip().lower()
         if ans not in ("y", "yes", "д", "да"):
             print("Cancelled.")
             return 0
-    ps = (
-        "Get-CimInstance Win32_Process -Filter \"Name='Antigravity.exe' OR Name='language_server.exe'\" "
-        "| ForEach-Object { Invoke-CimMethod -InputObject $_ -MethodName Terminate | Out-Null }"
-    )
-    subprocess.run(["powershell", "-NoProfile", "-Command", ps], creationflags=_NO_WINDOW, check=False)
-    if LAUNCH_SCRIPT.exists():
-        subprocess.Popen(["cmd", "/c", str(LAUNCH_SCRIPT)], creationflags=_DETACHED, close_fds=True)
-        print(f"Relaunched via {LAUNCH_SCRIPT}")
-        return 0
-    print(f"Launcher not found: {LAUNCH_SCRIPT}")
+    relay_url = relay.relay_url(port=int(getattr(args, "port", relay.DEFAULT_RELAY_PORT)))
+    try:
+        cfg = vault.load()
+        proxy = str(cfg.get("server", {}).get("proxyUrl") or "")
+        if proxy:
+            relay_url = proxy
+    except Exception:
+        pass
+    if not LAUNCH_SCRIPT.exists():
+        print(f"Launcher not found: {LAUNCH_SCRIPT}")
+        return 1
+
+    script = _build_restart_script(relay_url, LAUNCH_SCRIPT)
+    encoded = base64.b64encode(script.encode("utf-16-le")).decode("ascii")
+    if _is_admin():
+        cmd = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-EncodedCommand", encoded]
+    else:
+        inner = (
+            "try { "
+            "$p = Start-Process -FilePath 'powershell.exe' -Verb RunAs -PassThru -Wait -WindowStyle Hidden "
+            f"-ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-EncodedCommand','{encoded}'; "
+            "exit $p.ExitCode "
+            "} catch { Write-Output $_.Exception.Message; exit 1223 }"
+        )
+        cmd = ["powershell", "-NoProfile", "-Command", inner]
+    if not getattr(args, "yes", False):
+        print("Confirm the UAC prompt to restart Antigravity...")
+    try:
+        proc = subprocess.run(
+            cmd,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            stdin=subprocess.DEVNULL,
+            timeout=180,
+            creationflags=_NO_WINDOW,
+        )
+    except subprocess.TimeoutExpired:
+        print("Restart timed out: the UAC prompt was not confirmed or Antigravity did not close.")
+        return 1
+    except OSError as exc:
+        print(f"Restart failed: {exc}")
+        return 1
+
+    out = (proc.stdout or b"").decode("utf-8", "replace").strip()
+    rc = proc.returncode
+    if rc == 1223:
+        print("Restart cancelled: administrator confirmation was declined.")
+        return 1
+    if rc != 0:
+        detail = f": {out[:300]}" if out else ""
+        print(f"Restart failed (exit {rc}){detail}")
+        return 1
+    deadline = time.time() + 15.0
+    while time.time() < deadline:
+        if _antigravity_running():
+            print("Antigravity relaunched.")
+            return 0
+        time.sleep(0.4)
+    print("Restart script finished, but Antigravity is not running yet.")
     return 1
 
 
@@ -590,8 +731,9 @@ def register_subparser(sub: Any) -> None:
     s.add_argument("--port", type=int, default=relay.DEFAULT_RELAY_PORT)
     s.add_argument("--json", action="store_true")
 
-    s = ap_sub.add_parser("restart", help="gracefully restart Antigravity via launch-antigravity.cmd")
-    s.add_argument("--yes", action="store_true")
+    s = ap_sub.add_parser("restart", help="restart Antigravity (close, wait, reopen via launch-antigravity.cmd)")
+    s.add_argument("--yes", action="store_true", help="do not ask for confirmation (UAC may still be required)")
+    s.add_argument("--port", type=int, default=relay.DEFAULT_RELAY_PORT)
 
     s = ap_sub.add_parser("uninstall", help="stop relay, remove autostart/env, clear proxyUrl")
     s.add_argument("--port", type=int, default=relay.DEFAULT_RELAY_PORT)
@@ -624,6 +766,8 @@ def register_subparser(sub: Any) -> None:
         rn = sr_sub.add_parser(name)
         rn.add_argument("--port", type=int, default=relay.DEFAULT_RELAY_PORT)
         rn.add_argument("--json", action="store_true")
+        if name == "install":
+            rn.add_argument("--restart", action="store_true", help="restart the relay even if it is already running")
 
 
 def dispatch(args: argparse.Namespace) -> int:

@@ -4,6 +4,24 @@ All notable changes to Antigravity Fix are documented here. The format follows K
 
 ## [Unreleased]
 
+### Added (API / BYOM)
+
+- Self-contained `api` (BYOM) integration (`fix_api.py`, `api_byom/`, `presets/`), exposed via `fix.cmd api ...` CLI and interactive menu item `[11] API (BYOM)`. It uses stock `agy-byom` v1.6.0 and never patches Antigravity binaries for API routing.
+- Dynamic loopback proxy relay (`127.0.0.1:24181`) with automatic SOCKS5/HTTP upstream detection and `direct` fallback: `fix.cmd api relay install|status|uninstall|run`.
+- Atomic vault CRUD (`config.json`) with timestamped backups and strict API key masking across CLI and JSON output.
+- Offline `unittest` suite (`tests/test_api.py`) covering vault backups, catalog normalization (`none -> off`), secret masking, the plusvibe preset, netstat/tasklist parsing, fake SOCKS5/HTTP protocol detection, relay subprocess startup, resolver revalidation, restart script validation and CLI integration.
+- Detailed API (BYOM) guide: [docs/api.md](docs/api.md).
+- Updated `README.md`, `README.ru.md`, `README.es.md`, `README.zh.md`, and `docs/cli.md`.
+
+### Fixed (API / BYOM)
+
+- `api_byom.relay.run_server` was missing, so `fix.cmd api relay run` (manual run, `api start`/`api setup` and the HKCU Run autostart entry) crashed with `AttributeError`. Added `run_server`, safe under `pythonw` (`sys.stdout is None`), plus a regression test that starts the relay through `fix.py api relay run`.
+- `api verify` could fail with `handshake timed out` on a slow VPN upstream: the relay probe now makes two attempts with a 12 second timeout.
+- `api restart`: replaced the fire-and-forget WMI Terminate with one elevated helper that closes the main window politely, waits, stops leftover Antigravity and language_server processes, waits until they exit and relaunches via `launch-antigravity.cmd` with `AG_LS_PROXY` set to the relay URL. A declined UAC prompt is reported; actions are logged to `%APPDATA%\agy-byom\antigravity-relaunch.log`.
+- `api relay install` now detects a foreign or legacy relay on the port (for example the old `antigravity-byom` helper or an older copy of `fix.py`) and replaces it, so the live process and the autostart entry always match. `--restart` forces a restart of the standalone relay.
+- The relay re-validates only the cached upstream every refresh cycle (cheap SOCKS5/HTTP probe) instead of running a full `netstat`/`tasklist` scan that blocked new tunnels for 2 to 4 seconds; a dead upstream triggers full discovery immediately.
+- Documentation: merged duplicate Unreleased sections in this changelog.
+
 ### Legal and documentation
 
 - Added `THIRD_PARTY_NOTICES.md`: bundled fonts (Onest under SIL OFL 1.1, proprietary ClosedAI Text), design-v2 vendored JavaScript (GSAP Standard License, MIT libraries), Python stdlib only, trademarks.
@@ -56,13 +74,3 @@ First public release. ClosedAI project.
 ## [1.x] - internal builds
 
 - 1.x versions were used locally before the public release: block index, anchor lookup, `apply`, `restore`, `watch`, Task Scheduler task and basic tests. Not published.
-
-
-## Unreleased
-
-### Added
-- Self-contained `api` (BYOM) integration (`fix_api.py`, `api_byom/`, `presets/`), exposed via `fix.cmd api ...` CLI and interactive menu item `[11] API (BYOM)`.
-- Dynamic loopback proxy relay (`127.0.0.1:24181`) with automatic SOCKS5/HTTP upstream detection and `direct` fallback.
-- Atomic vault CRUD (`config.json`) with timestamped backups and strict API key masking across CLI and JSON output.
-- Offline `unittest` suite (`tests/test_api.py`) covering vault backups, catalog normalization (`none -> off`), secret masking, netstat/tasklist parsing, fake SOCKS5/HTTP protocol detection, and CLI integration.
-- Updated `README.md`, `README.ru.md`, `README.es.md`, `README.zh.md`, and `docs/cli.md`.

@@ -783,6 +783,7 @@ class RelayServer:
         state = {
             "pid": os.getpid(),
             "listen": f"{self.host}:{self.port}",
+            "runner": str(paths.repo_root() / "fix.py"),
             "upstream": None if up is None else {"scheme": up[1], "port": up[0]},
             "updated": _now_iso(),
         }
@@ -980,19 +981,57 @@ def start_background(port: int = DEFAULT_RELAY_PORT) -> bool:
     return is_listening(port=port)
 
 
+def _listener_pids(port: int) -> list[int]:
+    """PIDs of Python processes listening on the relay port."""
+    try:
+        listeners = parse_netstat_listeners(_run_hidden(["netstat", "-ano"]))
+        procs = parse_tasklist(_run_hidden(["tasklist", "/fo", "csv", "/nh"]))
+    except (OSError, subprocess.SubprocessError):
+        return []
+    pids: list[int] = []
+    for p, pid in listeners:
+        if p == int(port) and procs.get(pid, "").lower().startswith("python"):
+            if pid not in pids:
+                pids.append(pid)
+    return pids
+
+
+def is_managed_relay_running(port: int = DEFAULT_RELAY_PORT) -> bool:
+    """True when the listener on port is the standalone relay started from this repo.
+
+    The relay writes its pid and runner script path into relay-state.json, so a
+    legacy relay from antigravity-byom (or an older copy of fix.py) is detected
+    as foreign and can be replaced automatically.
+    """
+    pids = _listener_pids(port)
+    if not pids:
+        return False
+    state = read_state() or {}
+    try:
+        state_pid = int(state.get("pid") or 0)
+    except (TypeError, ValueError):
+        state_pid = 0
+    runner = str(state.get("runner") or "")
+    if state_pid not in pids or not runner:
+        return False
+    expected = os.path.normcase(os.path.abspath(str(paths.repo_root() / "fix.py")))
+    return os.path.normcase(os.path.abspath(runner)) == expected
+
+
+def _wait_managed_relay(port: int, timeout: float = 2.5) -> bool:
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        if is_managed_relay_running(port):
+            return True
+        time.sleep(0.15)
+    return is_managed_relay_running(port)
+
+
 def stop_background(port: int = DEFAULT_RELAY_PORT) -> bool:
     """Stop the process listening on the relay port (only if it is Python)."""
     if not is_listening(port=port):
         return True
-    pids: list[int] = []
-    try:
-        listeners = parse_netstat_listeners(_run_hidden(["netstat", "-ano"]))
-        procs = parse_tasklist(_run_hidden(["tasklist", "/fo", "csv", "/nh"]))
-        for p, pid in listeners:
-            if p == int(port) and procs.get(pid, "").lower().startswith("python"):
-                pids.append(pid)
-    except (OSError, subprocess.SubprocessError):
-        return False
+    pids = _listener_pids(port)
     if not pids:
         return False
     ok = True
@@ -1024,8 +1063,14 @@ def read_state(state_path: Path | None = None) -> dict[str, Any] | None:
         return None
 
 
-def install(port: int = DEFAULT_RELAY_PORT) -> dict[str, Any]:
-    """Autostart + start relay, point AG_LS_PROXY and gateway proxyUrl at it."""
+def install(port: int = DEFAULT_RELAY_PORT, restart: bool = False) -> dict[str, Any]:
+    """Autostart + start relay, point AG_LS_PROXY and gateway proxyUrl at it.
+
+    An already running standalone relay is kept (unless restart=True).  A
+    foreign relay on the port (legacy antigravity-byom helper, an older copy of
+    fix.py or another Python relay) is stopped and replaced, so the autostart
+    entry and the live process always match.
+    """
     result: dict[str, Any] = {"url": relay_url(port=port), "port": int(port)}
     try:
         install_autostart()
@@ -1033,7 +1078,20 @@ def install(port: int = DEFAULT_RELAY_PORT) -> dict[str, Any]:
     except OSError as exc:
         result["autostart"] = False
         result["autostart_error"] = str(exc)
-    result["started"] = start_background(port)
+
+    started = False
+    if not is_listening(port=port):
+        started = start_background(port)
+    elif restart or not is_managed_relay_running(port):
+        result["restarted"] = stop_background(port)
+        if result["restarted"] and not is_listening(port=port):
+            started = start_background(port)
+        elif not result["restarted"]:
+            result["error"] = f"port {port} is held by a process that is not the Python relay"
+    else:
+        started = True
+    result["started"] = bool(started and _wait_managed_relay(port))
+    result["managed"] = is_managed_relay_running(port)
     try:
         set_user_env(ENV_NAME, relay_url(port=port))
         result["env"] = True

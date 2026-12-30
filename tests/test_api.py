@@ -5,7 +5,9 @@ Zero network calls, zero real API keys (dummy values only).
 """
 from __future__ import annotations
 
+import argparse
 import contextlib
+import base64
 import io
 import json
 import os
@@ -221,6 +223,77 @@ class RelayTests(unittest.TestCase):
         self.assertIn("api relay run", cmd)
         self.assertNotIn("byom.py", cmd)
         self.assertTrue(callable(getattr(relay, "run_server", None)), "api_byom.relay.run_server is missing")
+
+    def test_state_records_runner_and_managed_detection(self):
+        with tempfile.TemporaryDirectory() as td:
+            srv = relay.RelayServer(
+                port=0,
+                log_path=Path(td) / "relay.log",
+                state_path=Path(td) / "state.json",
+            )
+            srv._write_state()
+            state = json.loads((Path(td) / "state.json").read_text(encoding="utf-8"))
+            expected = str(ROOT / "fix.py")
+            self.assertEqual(os.path.normcase(state["runner"]), os.path.normcase(expected))
+
+            with mock.patch.object(relay, "_listener_pids", return_value=[state["pid"]]):
+                with mock.patch.object(relay, "read_state", return_value=state):
+                    self.assertTrue(relay.is_managed_relay_running(24181))
+                with mock.patch.object(relay, "read_state", return_value=None):
+                    self.assertFalse(relay.is_managed_relay_running(24181))
+                stale = dict(state, runner=r"C:\legacy\antigravity-byom\byom.py")
+                with mock.patch.object(relay, "read_state", return_value=stale):
+                    self.assertFalse(relay.is_managed_relay_running(24181))
+                other_pid = dict(state, pid=state["pid"] + 1)
+                with mock.patch.object(relay, "read_state", return_value=other_pid):
+                    self.assertFalse(relay.is_managed_relay_running(24181))
+            with mock.patch.object(relay, "_listener_pids", return_value=[]):
+                self.assertFalse(relay.is_managed_relay_running(24181))
+
+    def test_restart_script_is_valid_powershell(self):
+        launcher = Path(r"C:\O'Brien dir\launch-antigravity.cmd")
+        script = fix_api._build_restart_script("http://127.0.0.1:24181", launcher)
+        self.assertIn("$env:AG_LS_PROXY = 'http://127.0.0.1:24181'", script)
+        self.assertIn("O''Brien", script)
+        enc = base64.b64encode(script.encode("utf-16-le")).decode("ascii")
+        check = (
+            "$t=[Text.Encoding]::Unicode.GetString([Convert]::FromBase64String('" + enc + "'));"
+            "$e=$null;[void][System.Management.Automation.Language.Parser]::ParseInput($t,[ref]$null,[ref]$e);"
+            "if($e.Count -gt 0){$e|ForEach-Object{Write-Output $_.Message};exit 1}"
+        )
+        r = subprocess.run(
+            ["powershell", "-NoProfile", "-Command", check],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            timeout=40,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
+        self.assertEqual(r.returncode, 0, (r.stdout or b"").decode("utf-8", "replace"))
+
+    def test_restart_handles_declined_uac_and_success(self):
+        with tempfile.TemporaryDirectory() as td:
+            launcher = Path(td) / "launch-antigravity.cmd"
+            launcher.write_text("@echo off\n", encoding="utf-8")
+            declined = subprocess.CompletedProcess(args=[], returncode=1223, stdout=b"")
+            with mock.patch.object(fix_api, "LAUNCH_SCRIPT", launcher), \
+                 mock.patch.object(fix_api, "_is_admin", return_value=False), \
+                 mock.patch.object(fix_api.subprocess, "run", return_value=declined):
+                buf = io.StringIO()
+                with contextlib.redirect_stdout(buf):
+                    rc = fix_api.cmd_restart(argparse.Namespace(yes=True))
+            self.assertEqual(rc, 1)
+            self.assertIn("cancelled", buf.getvalue().lower())
+
+            ok = subprocess.CompletedProcess(args=[], returncode=0, stdout=b"")
+            with mock.patch.object(fix_api, "LAUNCH_SCRIPT", launcher), \
+                 mock.patch.object(fix_api, "_is_admin", return_value=True), \
+                 mock.patch.object(fix_api.subprocess, "run", return_value=ok), \
+                 mock.patch.object(fix_api, "_antigravity_running", return_value=True):
+                buf2 = io.StringIO()
+                with contextlib.redirect_stdout(buf2):
+                    rc2 = fix_api.cmd_restart(argparse.Namespace(yes=True))
+            self.assertEqual(rc2, 0)
+            self.assertIn("relaunched", buf2.getvalue().lower())
 
     def test_fix_py_api_relay_run_starts_listening(self):
         # Regression: autostart and `api relay install/start` launch
