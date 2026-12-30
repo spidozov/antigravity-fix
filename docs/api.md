@@ -61,7 +61,7 @@ npx -y agy-byom@1.6.0 install --no-restart
 |---|---|
 | `fix_api.py` | CLI and menu implementation of the `api` section |
 | `api_byom/` | Independent copy of paths, vault, presets, catalog, gateway tools and relay |
-| `presets/*.json` | Built-in provider presets (`plusvibe`, `closedai` placeholder, `openai`, `anthropic`, ...) |
+| `presets/*.json` | Built-in provider presets (`plusvibe`, `closedai`, `openai`, `anthropic`, ...) |
 | `tests/test_api.py` | Offline unit and integration tests for the API section |
 | `%APPDATA%\agy-byom\config.json` | `agy-byom` vault: providers, models, routing, `server.proxyUrl` |
 | `%APPDATA%\agy-byom\config.json.bak-YYYYmmdd-HHMMSS` | Automatic backup created before every vault write |
@@ -229,8 +229,8 @@ Normalization rules when a catalog is fetched from `GET {baseUrl}/models`:
   copied from the catalog when available;
 - aliases stay unique across providers.
 
-`closedai` is a placeholder preset (`placeholder: true`, base URL `https://api.closedai.example/v1`)
-and is added as a disabled draft without models.
+`closedai` points to the live ClosedAI API gateway (`https://closedcode.topsecretvpn.online/v1`).
+Get an API key via `@closed_aibot` (available on Pro, Ultra and Max plans).
 
 ## 6. Dynamic proxy relay
 

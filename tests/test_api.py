@@ -106,6 +106,14 @@ class VaultAndCatalogTests(unittest.TestCase):
         self.assertGreaterEqual(len(ids), 9)
         self.assertNotIn("google/gemini-4-hydrogen", ids)
 
+    def test_closedai_preset_points_to_live_gateway(self):
+        ca = presets.find_preset("closedai")
+        self.assertIsNotNone(ca)
+        self.assertEqual(ca.get("baseUrl"), "https://closedcode.topsecretvpn.online/v1")
+        self.assertEqual(ca.get("api"), "openai-compatible")
+        self.assertFalse(ca.get("placeholder"))
+        self.assertTrue(ca.get("keyRequired", True))
+
 
 class RelayTests(unittest.TestCase):
     def test_parse_netstat_and_tasklist(self):

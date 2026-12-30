@@ -442,7 +442,7 @@ antigravity-fix/
 ├─ fix.py                      引擎和 CLI（Python 3.10+，仅标准库）
 ├─ fix_api.py                  API (BYOM) 命令行与交互菜单
 ├─ api_byom/                   独立的 vault、预设、目录、gateway 工具与中继
-├─ presets/                    提供商预设（plusvibe、closedai 占位、openai 等）
+├─ presets/                    提供商预设（plusvibe、closedai、openai 等）
 ├─ tests/                      离线 unittest 测试（核心与 API）
 ├─ index.json                  44.9.1 构建的 55 个文本块索引
 ├─ fix.config.json             本地生成，不纳入 git

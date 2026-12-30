@@ -443,7 +443,7 @@ antigravity-fix/
 ├─ fix.py                      engine and CLI (Python 3.10+, stdlib only)
 ├─ fix_api.py                  API (BYOM) CLI and interactive section
 ├─ api_byom/                   self-contained vault, presets, catalog, gateway tools and relay
-├─ presets/                    provider presets (plusvibe, closedai placeholder, openai, ...)
+├─ presets/                    provider presets (plusvibe, closedai, openai, ...)
 ├─ tests/                      offline unittest suites (core and API)
 ├─ index.json                  index of 55 blocks for build 44.9.1
 ├─ fix.config.json             created locally, not tracked in git

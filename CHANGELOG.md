@@ -15,6 +15,7 @@ All notable changes to Antigravity Fix are documented here. The format follows K
 
 ### Fixed (API / BYOM)
 
+- ClosedAI preset now points to the live OpenAI-compatible gateway `https://closedcode.topsecretvpn.online/v1` (API keys via `@closed_aibot`); the earlier placeholder is gone from presets, README and docs.
 - `api_byom.relay.run_server` was missing, so `fix.cmd api relay run` (manual run, `api start`/`api setup` and the HKCU Run autostart entry) crashed with `AttributeError`. Added `run_server`, safe under `pythonw` (`sys.stdout is None`), plus a regression test that starts the relay through `fix.py api relay run`.
 - `api verify` could fail with `handshake timed out` on a slow VPN upstream: the relay probe now makes two attempts with a 12 second timeout.
 - `api restart`: replaced the fire-and-forget WMI Terminate with one elevated helper that closes the main window politely, waits, stops leftover Antigravity and language_server processes, waits until they exit and relaunches via `launch-antigravity.cmd` with `AG_LS_PROXY` set to the relay URL. A declined UAC prompt is reported; actions are logged to `%APPDATA%\agy-byom\antigravity-relaunch.log`.
