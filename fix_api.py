@@ -20,6 +20,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+import webbrowser
 from pathlib import Path
 from typing import Any
 
@@ -691,6 +692,100 @@ def cmd_restart(args: argparse.Namespace) -> int:
     return 1
 
 
+DEFAULT_CLOSEDAI_API = "https://closedcode.topsecretvpn.online"
+
+
+def _verify_antigravity_client() -> tuple[bool, str]:
+    agy = tools.AgyByom()
+    if not agy.exists():
+        return False, f"Antigravity BYOM layer not found ({agy.exe}). Run: fix.cmd api setup"
+    return True, str(agy.exe)
+
+
+def cmd_login(args: argparse.Namespace) -> int:
+    ok, detail = _verify_antigravity_client()
+    if not ok:
+        print(f"[DENIED] {detail}")
+        return 2
+    client = "antigravity"
+    api_base = str(getattr(args, "api_url", DEFAULT_CLOSEDAI_API) or DEFAULT_CLOSEDAI_API).rstrip("/")
+    timeout_sec = max(30, min(600, int(getattr(args, "timeout", 180) or 180)))
+    req = urllib.request.Request(
+        f"{api_base}/api/codex/auth/start",
+        data=json.dumps({"client": client}).encode("utf-8"),
+        method="POST",
+        headers={
+            "Content-Type": "application/json",
+            "X-ClosedAI-Client": client,
+            "User-Agent": f"closedai-{client}/1.0",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=15.0) as resp:
+            start_data = json.loads(resp.read().decode("utf-8", "replace"))
+    except urllib.error.HTTPError as exc:
+        body = exc.read().decode("utf-8", "replace")[:200] if exc.fp else ""
+        print(f"Auth start failed (HTTP {exc.code}): {body}")
+        return 1
+    except Exception as exc:
+        print(f"Auth start failed: {exc}")
+        return 1
+
+    code = str(start_data.get("code") or "")
+    deep_link = str(start_data.get("deep_link") or "")
+    if not code or not deep_link:
+        print("Auth start returned invalid response.")
+        return 1
+
+    print(f"Client verified: {client} ({detail})")
+    print(f"Open in Telegram and press confirm: {deep_link}")
+    if not getattr(args, "no_browser", False):
+        try:
+            webbrowser.open(deep_link)
+        except Exception:
+            pass
+
+    print(f"Waiting for confirmation in @closed_aibot (timeout {timeout_sec}s)...")
+    deadline = time.time() + timeout_sec
+    poll_url = f"{api_base}/api/codex/auth/poll?code={code}"
+    while time.time() < deadline:
+        time.sleep(2.0)
+        try:
+            with urllib.request.urlopen(poll_url, timeout=10.0) as resp:
+                pdata = json.loads(resp.read().decode("utf-8", "replace"))
+        except Exception:
+            continue
+        status = pdata.get("status")
+        if status == "authorized" and pdata.get("token"):
+            token = str(pdata["token"]).strip()
+            user = pdata.get("user") or {}
+            preset = presets.find_preset("closedai") or {
+                "id": "closedai",
+                "name": "ClosedAI",
+                "api": "openai-compatible",
+                "baseUrl": f"{api_base}/v1",
+                "auth": "bearer",
+                "models": [],
+            }
+            cfg = vault.load() if paths.vault_path().exists() else _empty_config()
+            entry, count = _upsert_provider(cfg, preset, token, base_url=f"{api_base}/v1")
+            bkp = vault.save(cfg)
+            reloaded = tools.AgyByom.reload_gateway(_gw_port(cfg))
+            uname = user.get("username")
+            who = f"@{uname}" if uname else f"id{user.get('tg_id', '?')}"
+            print(f"[OK] Authorized {who} (plan: {user.get('plan_title') or pdata.get('plan') or '—'})")
+            print(f"     client={client}, provider={entry['id']}, models={count}, key={_mask_key(token)}")
+            if bkp:
+                print(f"     backup={bkp.name}")
+            print(f"     gateway reload: {'ok' if reloaded else 'skipped (offline)'}")
+            return 0
+        if status in ("cancelled", "expired", "claimed"):
+            print(f"Authorization ended with status: {status}")
+            return 1
+    print("Timed out waiting for Telegram confirmation.")
+    return 1
+
+
 def cmd_uninstall(args: argparse.Namespace) -> int:
     port = int(getattr(args, "port", relay.DEFAULT_RELAY_PORT))
     res = relay.uninstall(port=port)
@@ -769,6 +864,11 @@ def register_subparser(sub: Any) -> None:
         if name == "install":
             rn.add_argument("--restart", action="store_true", help="restart the relay even if it is already running")
 
+    sl = ap_sub.add_parser("login", help="Telegram bot auth for Antigravity via ClosedAI")
+    sl.add_argument("--api-url", default=DEFAULT_CLOSEDAI_API, help="ClosedAI API origin")
+    sl.add_argument("--timeout", type=int, default=180, help="seconds to wait for confirmation")
+    sl.add_argument("--no-browser", action="store_true", help="do not auto-open deep link")
+
 
 def dispatch(args: argparse.Namespace) -> int:
     sub = getattr(args, "api_cmd", None)
@@ -782,6 +882,8 @@ def dispatch(args: argparse.Namespace) -> int:
         return cmd_verify(args)
     if sub == "restart":
         return cmd_restart(args)
+    if sub == "login":
+        return cmd_login(args)
     if sub == "uninstall":
         return cmd_uninstall(args)
     if sub == "models":
@@ -806,6 +908,7 @@ def api_menu() -> int:
         print("  [7] Relay uninstall")
         print("  [8] Verify")
         print("  [9] Restart Antigravity")
+        print("  [10] Login via Telegram (@closed_aibot)")
         print("  [0] Back")
         try:
             ch = input("  Choice: ").strip()
@@ -831,5 +934,7 @@ def api_menu() -> int:
             cmd_verify(argparse.Namespace(port=relay.DEFAULT_RELAY_PORT, json=False))
         elif ch == "9":
             cmd_restart(argparse.Namespace(yes=False))
+        elif ch == "10":
+            cmd_login(argparse.Namespace(api_url=DEFAULT_CLOSEDAI_API, timeout=180, no_browser=False))
         else:
             print("  Unknown choice.")
