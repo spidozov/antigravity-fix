@@ -426,8 +426,37 @@ class UpstreamResolver:
         with self._lock:
             now = self._clock()
             if now - self._checked_at >= self._refresh_interval:
-                self._refresh_locked(now)
+                if self._upstream is not None and self._still_alive_locked(now):
+                    # Steady state: re-verify the cached upstream only (cheap)
+                    # instead of blocking the tunnel on a full netstat/tasklist scan.
+                    self._checked_at = now
+                else:
+                    self._refresh_locked(now)
             return self._upstream
+
+    def _still_alive_locked(self, now: float) -> bool:
+        """Cheap liveness re-check of the cached upstream; False forces full discovery."""
+        assert self._upstream is not None
+        port, scheme = self._upstream
+        if self._bad_until.get(port, 0.0) > now:
+            return False
+        try:
+            detected = self._detector(port)
+        except Exception:
+            detected = None
+        if detected is None:
+            self._upstream = None
+            self._bad_until[port] = now + 3.0
+            return False
+        if detected != scheme:
+            self._upstream = (port, detected)
+            self._published = self._upstream
+            if self._on_change is not None:
+                try:
+                    self._on_change(self._upstream)
+                except Exception:
+                    pass
+        return True
 
     def invalidate(self, port: int) -> None:
         with self._lock:
@@ -787,6 +816,30 @@ class RelayServer:
             self._server.server_close()
         except Exception:
             pass
+
+
+def run_server(port: int = DEFAULT_RELAY_PORT) -> int:
+    """Run the relay in the foreground until Ctrl+C (`fix.py api relay run`).
+
+    Used both manually and by the HKCU Run autostart entry, so it must work
+    under pythonw where sys.stdout/sys.stderr can be None.
+    """
+    srv = RelayServer(port=int(port))
+    try:
+        if sys.stdout is not None:
+            sys.stdout.write(
+                f"byom relay: listening on {relay_url(port=port)} -> live VPN proxy or direct (Ctrl+C to stop)\n"
+            )
+            sys.stdout.flush()
+    except Exception:
+        pass
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        srv.shutdown()
+    return 0
 
 
 # --------------------------------------------------------------------------- Windows wiring

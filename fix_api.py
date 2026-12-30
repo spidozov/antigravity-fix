@@ -419,19 +419,22 @@ def cmd_relay(args: argparse.Namespace) -> int:
     return 2
 
 
-def _probe_relay_connect(relay_port: int) -> tuple[bool, str]:
+def _probe_relay_connect(relay_port: int, attempts: int = 2, timeout: float = 12.0) -> tuple[bool, str]:
     url = "https://oauth2.googleapis.com/token"
     proxy = f"http://127.0.0.1:{int(relay_port)}"
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({"https": proxy, "http": proxy}))
     req = urllib.request.Request(url, method="GET", headers={"User-Agent": "antigravity-fix/1.0"})
-    try:
-        with opener.open(req, timeout=8.0) as resp:
-            return True, f"HTTP {resp.status}"
-    except urllib.error.HTTPError as exc:
-        # 400/404/405 proves the TLS tunnel through the relay reached Google cleanly.
-        return True, f"HTTP {exc.code}"
-    except Exception as exc:
-        return False, str(exc)
+    last = ""
+    for _ in range(max(1, int(attempts))):
+        try:
+            with opener.open(req, timeout=timeout) as resp:
+                return True, f"HTTP {resp.status}"
+        except urllib.error.HTTPError as exc:
+            # 400/404/405 proves the TLS tunnel through the relay reached Google cleanly.
+            return True, f"HTTP {exc.code}"
+        except Exception as exc:
+            last = str(exc)
+    return False, last
 
 
 def cmd_verify(args: argparse.Namespace) -> int:

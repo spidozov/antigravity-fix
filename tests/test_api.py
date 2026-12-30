@@ -10,9 +10,11 @@ import io
 import json
 import os
 import socket
+import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -178,11 +180,90 @@ class RelayTests(unittest.TestCase):
             stop.set()
             t.join(timeout=2.0)
 
+    def test_resolver_revalidates_cached_upstream_without_full_rescan(self):
+        now = [0.0]
+        scans = []
+        calls = []
+
+        def candidates():
+            scans.append(1)
+            return [10808, 7890]
+
+        state = {10808: "socks5", 7890: "http"}
+
+        def detector(port):
+            calls.append(port)
+            return state.get(port)
+
+        r = relay.UpstreamResolver(
+            candidates_fn=candidates,
+            refresh_interval=8.0,
+            detector=detector,
+            clock=lambda: now[0],
+        )
+        self.assertEqual(r.current(), (10808, "socks5"))
+        self.assertEqual(len(scans), 1)
+        n_calls = len(calls)
+        now[0] = 9.0
+        self.assertEqual(r.current(), (10808, "socks5"))
+        self.assertEqual(len(scans), 1, "cached upstream must be re-validated without a full scan")
+        self.assertGreater(len(calls), n_calls)
+
+        # Cached upstream dies: full discovery runs and picks the next live one.
+        now[0] = 18.0
+        state[10808] = None
+        self.assertEqual(r.current(), (7890, "http"))
+        self.assertEqual(len(scans), 2)
+
     def test_autostart_points_to_fix_py_not_byom_py(self):
         cmd = relay.autostart_command()
         self.assertIn("fix.py", cmd)
         self.assertIn("api relay run", cmd)
         self.assertNotIn("byom.py", cmd)
+        self.assertTrue(callable(getattr(relay, "run_server", None)), "api_byom.relay.run_server is missing")
+
+    def test_fix_py_api_relay_run_starts_listening(self):
+        # Regression: autostart and `api relay install/start` launch
+        # `fix.py api relay run`; it must really bind the port, not crash.
+        probe = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        probe.bind(("127.0.0.1", 0))
+        free_port = probe.getsockname()[1]
+        probe.close()
+        with tempfile.TemporaryDirectory() as td:
+            env = dict(
+                os.environ,
+                BYOM_VAULT=str(Path(td) / "config.json"),
+                BYOM_DATA_DIR=td,
+                PYTHONUTF8="1",
+            )
+            proc = subprocess.Popen(
+                [sys.executable, str(ROOT / "fix.py"), "api", "relay", "run", "--port", str(free_port)],
+                cwd=str(ROOT),
+                env=env,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.PIPE,
+            )
+            try:
+                deadline = time.time() + 8.0
+                ok = False
+                while time.time() < deadline:
+                    if proc.poll() is not None:
+                        break
+                    if relay.is_listening(port=free_port, timeout=0.3):
+                        ok = True
+                        break
+                    time.sleep(0.1)
+                if proc.poll() is not None:
+                    err = proc.stderr.read().decode("utf-8", "replace")[-500:]
+                    self.fail(f"relay subprocess exited early with {proc.returncode}: {err}")
+                self.assertTrue(ok, "relay subprocess did not start listening on the requested port")
+            finally:
+                if proc.poll() is None:
+                    proc.terminate()
+                    try:
+                        proc.wait(timeout=5)
+                    except subprocess.TimeoutExpired:
+                        proc.kill()
 
 
 class CliIntegrationTests(unittest.TestCase):
