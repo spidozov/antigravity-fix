@@ -1,0 +1,12 @@
+{
+  "id": "ollama",
+  "name": "Ollama (local)",
+  "api": "openai-compatible",
+  "baseUrl": "http://127.0.0.1:11434/v1",
+  "auth": "none",
+  "keyRequired": false,
+  "notes": "Local runtime, no key needed.",
+  "modelsEndpoint": "/models",
+  "placeholder": false,
+  "fallbackModels": []
+}

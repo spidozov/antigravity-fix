@@ -1,0 +1,12 @@
+{
+  "id": "openrouter",
+  "name": "OpenRouter",
+  "api": "openai-compatible",
+  "baseUrl": "https://openrouter.ai/api/v1",
+  "auth": "bearer",
+  "keyRequired": true,
+  "notes": "One key for many models. The catalog is large, use the filter in the model picker.",
+  "modelsEndpoint": "/models",
+  "placeholder": false,
+  "fallbackModels": []
+}

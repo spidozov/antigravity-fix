@@ -492,3 +492,25 @@ Telegram канал: [@closedai_news](https://t.me/closedai_news) · Бот: [@c
 - Сторонние компоненты (шрифт Onest по SIL OFL 1.1, проприетарный фирменный шрифт ClosedAI Text и вендорные JS-библиотеки в `design-v2/`) перечислены в **[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)**. Полное уведомление, включая соответствие законам и контакт для жалоб, находится в **[docs/legal.md](docs/legal.md)**.
 - Проект создан для исследования, отладки и совместимости. Изменение стороннего ПО может нарушать условия его использования или местное законодательство (включая нормы об обходе технических мер защиты); вы применяете утилиту на свой риск и отвечаете за соблюдение условий сервиса и законов вашей юрисдикции.
 - Автор не несёт ответственности за блокировку аккаунта, потерю данных, сбои после обновлений и иные последствия. Перед применением сохраняйте бэкапы (утилита делает это сама).
+
+
+## API (BYOM)
+
+В Antigravity Fix встроен автономный раздел `api` на базе штатного `agy-byom` (`127.0.0.1:24180`) и динамического прокси-релея (`127.0.0.1:24181`). Бинарники Antigravity для работы API не патчатся.
+
+```bat
+fix.cmd api status --json
+fix.cmd api setup --provider plusvibe --key-env PLUSVIBE_API_KEY
+fix.cmd api providers list
+fix.cmd api models --provider plusvibe
+fix.cmd api relay install
+fix.cmd api relay status
+fix.cmd api verify
+fix.cmd api uninstall
+```
+
+- Динамический релей (`127.0.0.1:24181`) сам находит живой локальный SOCKS5/HTTP-прокси и переключается на `direct`, если VPN выключен.
+- Запись в `config.json` атомарна и всегда создаёт бэкап `config.json.bak-YYYYmmdd-HHMMSS`; ключи API всегда маскируются в выводе.
+- В интерактивном меню пункт `[11] API (BYOM)` открывает те же действия.
+
+A ClosedAI project. MIT © 2026 ClosedAI (spidozov).

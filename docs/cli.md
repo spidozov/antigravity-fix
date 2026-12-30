@@ -236,3 +236,16 @@ fix.cmd install-task --interval 5
 ---
 
 ClosedAI project. Telegram channel: [@closedai_news](https://t.me/closedai_news). Bot: [@closed_aibot](https://t.me/closed_aibot).
+
+
+## API (BYOM) subcommands
+
+- `fix.cmd api status [--port N] [--json]` - Summary of `agy-byom`, gateway, providers, models, relay, `AG_LS_PROXY`, `server.proxyUrl`, and autostart.
+- `fix.cmd api start [--port N]` - Start gateway (`serve --supervise`) and dynamic relay if not running.
+- `fix.cmd api setup [--provider ID] [--key-env VAR] [--port N] [--no-restart]` - Bootstrap `agy-byom`, configure provider, install relay, run `sync-antigravity`, and verify.
+- `fix.cmd api providers list|add|remove|toggle` - Manage vault providers (keys masked in output; atomic writes with backups).
+- `fix.cmd api models [--provider ID] [--json]` - List configured models and reasoning efforts.
+- `fix.cmd api relay install|status|uninstall|run [--port N] [--json]` - Manage dynamic loopback proxy relay (`127.0.0.1:24181`).
+- `fix.cmd api verify [--port N] [--json]` - Verify gateway models, relay `CONNECT` tunnel to `oauth2.googleapis.com`, `AG_LS_PROXY`, and `server.proxyUrl`.
+- `fix.cmd api restart [--yes]` - Restart Antigravity via `launch-antigravity.cmd` using WMI Terminate.
+- `fix.cmd api uninstall [--purge] [--yes] [--port N]` - Stop relay, remove autostart and `AG_LS_PROXY`, clear `server.proxyUrl` (and optionally clear providers).

@@ -1,0 +1,12 @@
+{
+  "id": "gemini",
+  "name": "Google Gemini",
+  "api": "openai-compatible",
+  "baseUrl": "https://generativelanguage.googleapis.com/v1beta/openai",
+  "auth": "bearer",
+  "keyRequired": true,
+  "notes": "Google AI Studio key, OpenAI-compatible endpoint.",
+  "modelsEndpoint": "/models",
+  "placeholder": false,
+  "fallbackModels": []
+}

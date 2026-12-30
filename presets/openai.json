@@ -1,0 +1,12 @@
+{
+  "id": "openai",
+  "name": "OpenAI",
+  "api": "openai-compatible",
+  "baseUrl": "https://api.openai.com/v1",
+  "auth": "bearer",
+  "keyRequired": true,
+  "notes": "Platform API key from platform.openai.com.",
+  "modelsEndpoint": "/models",
+  "placeholder": false,
+  "fallbackModels": []
+}

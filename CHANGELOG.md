@@ -56,3 +56,13 @@ First public release. ClosedAI project.
 ## [1.x] - internal builds
 
 - 1.x versions were used locally before the public release: block index, anchor lookup, `apply`, `restore`, `watch`, Task Scheduler task and basic tests. Not published.
+
+
+## Unreleased
+
+### Added
+- Self-contained `api` (BYOM) integration (`fix_api.py`, `api_byom/`, `presets/`), exposed via `fix.cmd api ...` CLI and interactive menu item `[11] API (BYOM)`.
+- Dynamic loopback proxy relay (`127.0.0.1:24181`) with automatic SOCKS5/HTTP upstream detection and `direct` fallback.
+- Atomic vault CRUD (`config.json`) with timestamped backups and strict API key masking across CLI and JSON output.
+- Offline `unittest` suite (`tests/test_api.py`) covering vault backups, catalog normalization (`none -> off`), secret masking, netstat/tasklist parsing, fake SOCKS5/HTTP protocol detection, and CLI integration.
+- Updated `README.md`, `README.ru.md`, `README.es.md`, `README.zh.md`, and `docs/cli.md`.

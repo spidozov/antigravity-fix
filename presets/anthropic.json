@@ -1,0 +1,12 @@
+{
+  "id": "anthropic",
+  "name": "Anthropic",
+  "api": "anthropic-messages",
+  "baseUrl": "https://api.anthropic.com",
+  "auth": "apiKey",
+  "keyRequired": true,
+  "notes": "Anthropic Messages API. Model list is read from /v1/models.",
+  "modelsEndpoint": "/models",
+  "placeholder": false,
+  "fallbackModels": []
+}

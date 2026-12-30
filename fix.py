@@ -1180,6 +1180,7 @@ MENU_ITEMS = [
     ("8", "Диагностика и отчёт", "doctor"),
     ("9", "Бэкапы и логи", "backups"),
     ("10", "Указать путь к language_server.exe", "setpath"),
+    ("11", "API (BYOM): провайдеры, релей, статус", "api"),
 ]
 
 
@@ -1292,6 +1293,9 @@ def cmd_menu(ap, index_path: Path | None = None, exe_override: str | None = None
                 else:
                     print(c("  Файл не найден, путь не изменён.", "red"))
                 rc = 0
+            elif action == "api":
+                import fix_api
+                rc = fix_api.api_menu()
             else:
                 rc = 0
             if rc != 0:
@@ -1380,6 +1384,9 @@ def build_parser():
 
     p = sub.add_parser("backups", help="список бэкапов")
     add_common(p)
+
+    import fix_api
+    fix_api.register_subparser(sub)
     return ap
 
 
@@ -1407,6 +1414,9 @@ def main(argv=None):
             return cmd_menu(ap)
         ap.print_help()
         return 0
+    if args.cmd == "api":
+        import fix_api
+        return fix_api.dispatch(args)
     _prepare(args)
     index_path = Path(args.index)
     if args.cmd in ("install-task", "uninstall-task"):

@@ -493,3 +493,24 @@ Telegram 频道：[@closedai_news](https://t.me/closedai_news) · 机器人：[@
 - 第三方组件（SIL OFL 1.1 许可的 Onest 字体、ClosedAI 专有品牌字体 ClosedAI Text 以及 `design-v2/` 中的第三方 JavaScript 库）列于 **[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)**。完整法律声明（含合规说明与投诉联系方式）见 **[docs/legal.md](docs/legal.md)**。
 - 本项目用于研究、调试和兼容性目的。修改第三方软件可能违反其服务条款或当地法律（包括反规避条款）；使用风险由你自行承担，并请自行遵守服务条款和所在地区法律。
 - 作者不对账号限制、数据丢失、更新后的故障或其他后果负责。应用前请保留备份（工具会自动备份）。
+
+
+## API (BYOM)
+
+Antigravity Fix 内置独立的 `api` 模块，基于原版 `agy-byom` (`127.0.0.1:24180`) 与动态本地代理中继 (`127.0.0.1:24181`)，不修改 Antigravity 二进制文件。
+
+```bat
+fix.cmd api status --json
+fix.cmd api setup --provider plusvibe --key-env PLUSVIBE_API_KEY
+fix.cmd api providers list
+fix.cmd api models --provider plusvibe
+fix.cmd api relay install
+fix.cmd api relay status
+fix.cmd api verify
+fix.cmd api uninstall
+```
+
+- 动态中继 (`127.0.0.1:24181`) 自动探测本地活跃的 SOCKS5/HTTP 代理，未开启 VPN 时自动回退到 `direct`。
+- `config.json` 采用原子写入并自动生成 `config.json.bak-YYYYmmdd-HHMMSS` 备份；所有 API 密钥在输出中均脱敏显示。
+
+A ClosedAI project. MIT © 2026 ClosedAI (spidozov).

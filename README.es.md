@@ -493,3 +493,24 @@ Canal de Telegram: [@closedai_news](https://t.me/closedai_news) · Bot: [@closed
 - Los componentes de terceros (la fuente Onest bajo SIL OFL 1.1, la fuente de marca propietaria ClosedAI Text y las bibliotecas JavaScript incluidas en `design-v2/`) se listan en **[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)**. El aviso legal completo, incluido el cumplimiento y el contacto para reclamaciones, está en **[docs/legal.md](docs/legal.md)**.
 - El proyecto se ofrece con fines de investigación, depuración y compatibilidad. Modificar software de terceros puede infringir sus términos de servicio o la legislación local (incluidas las normas sobre elusión de medidas tecnológicas); lo usas bajo tu propia responsabilidad y debes cumplir los términos de servicio y las leyes de tu jurisdicción.
 - El autor no se hace responsable de restricciones de cuenta, pérdida de datos, fallos tras actualizaciones u otras consecuencias. Guarda copias antes de aplicar (la utilidad lo hace automáticamente).
+
+
+## API (BYOM)
+
+Antigravity Fix incluye la seccion `api` integrada con `agy-byom` (`127.0.0.1:24180`) y un relay de proxy dinamico (`127.0.0.1:24181`). No modifica binarios de Antigravity para el enrutamiento de API.
+
+```bat
+fix.cmd api status --json
+fix.cmd api setup --provider plusvibe --key-env PLUSVIBE_API_KEY
+fix.cmd api providers list
+fix.cmd api models --provider plusvibe
+fix.cmd api relay install
+fix.cmd api relay status
+fix.cmd api verify
+fix.cmd api uninstall
+```
+
+- El relay (`127.0.0.1:24181`) detecta automaticamente proxies SOCKS5/HTTP locales activos y usa `direct` cuando la VPN esta apagada.
+- Las escrituras en `config.json` son atomicas con respaldo `config.json.bak-YYYYmmdd-HHMMSS`; las claves API siempre se enmascaran.
+
+A ClosedAI project. MIT © 2026 ClosedAI (spidozov).

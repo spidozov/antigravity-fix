@@ -1,0 +1,11 @@
+{
+  "id": "together",
+  "name": "Together AI",
+  "api": "openai-compatible",
+  "baseUrl": "https://api.together.xyz/v1",
+  "auth": "bearer",
+  "keyRequired": true,
+  "modelsEndpoint": "/models",
+  "placeholder": false,
+  "fallbackModels": []
+}

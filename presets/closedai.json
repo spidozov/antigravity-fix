@@ -1,0 +1,12 @@
+{
+  "id": "closedai",
+  "name": "ClosedAI",
+  "api": "openai-compatible",
+  "baseUrl": "https://api.closedai.example/v1",
+  "auth": "bearer",
+  "keyRequired": true,
+  "placeholder": true,
+  "notes": "Placeholder: the ClosedAI API endpoint is not live yet. Add it as a disabled draft, then set the real base URL and key once the API is up.",
+  "modelsEndpoint": "/models",
+  "fallbackModels": []
+}

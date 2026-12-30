@@ -494,3 +494,25 @@ Telegram channel: [@closedai_news](https://t.me/closedai_news) · Bot: [@closed_
 - Third-party components (Onest font under SIL OFL 1.1, the proprietary ClosedAI Text brand font, and vendored JavaScript libraries in `design-v2/`) are listed in **[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)**. The full notice, including compliance and takedown contact, is in **[docs/legal.md](docs/legal.md)**.
 - The project is provided for research, debugging and compatibility purposes. Modifying third-party software may violate its terms of service or local law (including anti-circumvention rules); you use it at your own risk and are responsible for complying with the service terms and the laws of your jurisdiction.
 - The author is not liable for account restrictions, data loss, failures after updates or any other consequences. Keep backups before applying (the utility does this automatically).
+
+
+## API (BYOM)
+
+Antigravity Fix includes a built-in, self-contained `api` section powered by stock `agy-byom` (`127.0.0.1:24180`) and a dynamic loopback proxy relay (`127.0.0.1:24181`). It does not patch Antigravity binaries for API routing.
+
+```bat
+fix.cmd api status --json
+fix.cmd api setup --provider plusvibe --key-env PLUSVIBE_API_KEY
+fix.cmd api providers list
+fix.cmd api models --provider plusvibe
+fix.cmd api relay install
+fix.cmd api relay status
+fix.cmd api verify
+fix.cmd api uninstall
+```
+
+- Dynamic relay (`127.0.0.1:24181`) auto-detects live local SOCKS5/HTTP VPN upstreams and falls back to `direct` when no VPN client is running.
+- Vault writes (`config.json`) are atomic and always create `config.json.bak-YYYYmmdd-HHMMSS` backups; API keys are always masked in CLI and JSON output.
+- Interactive menu item `[11] API (BYOM)` exposes all actions from `fix.cmd`.
+
+A ClosedAI project. MIT © 2026 ClosedAI (spidozov).

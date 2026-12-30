@@ -1,0 +1,12 @@
+{
+  "id": "lmstudio",
+  "name": "LM Studio (local)",
+  "api": "openai-compatible",
+  "baseUrl": "http://127.0.0.1:1234/v1",
+  "auth": "none",
+  "keyRequired": false,
+  "notes": "Local runtime, no key needed. Enable the local server in LM Studio.",
+  "modelsEndpoint": "/models",
+  "placeholder": false,
+  "fallbackModels": []
+}
