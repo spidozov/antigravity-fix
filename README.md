@@ -441,6 +441,10 @@ Yes: <code>fix.cmd apply --category proctor</code>, <code>--only id1,id2</code> 
 antigravity-fix/
 ├─ fix.cmd                     launcher for cmd.exe (menu + commands)
 ├─ fix.py                      engine and CLI (Python 3.10+, stdlib only)
+├─ fix_api.py                  API (BYOM) CLI and interactive section
+├─ api_byom/                   self-contained vault, presets, catalog, gateway tools and relay
+├─ presets/                    provider presets (plusvibe, closedai placeholder, openai, ...)
+├─ tests/                      offline unittest suites (core and API)
 ├─ index.json                  index of 55 blocks for build 44.9.1
 ├─ fix.config.json             created locally, not tracked in git
 ├─ tools/
@@ -466,6 +470,7 @@ antigravity-fix/
 
 - [docs/how-it-works.md](docs/how-it-works.md): lookup algorithm, index format, range merging, protobuf boundaries, rename-replace.
 - [docs/cli.md](docs/cli.md): every command and option with examples, exit codes, JSON output.
+- [docs/api.md](docs/api.md): API (BYOM) guide: architecture, vault, providers and models, dynamic relay, restart helper, troubleshooting and security.
 - [docs/updating.md](docs/updating.md): what to do after an Antigravity update, how to add or remove a block in `SPECS`.
 - [docs/faq.md](docs/faq.md): common questions, coexistence with other patchers, safety notes.
 - [docs/legal.md](docs/legal.md): license, third-party components, ToS and compliance notes, takedown contact.
@@ -508,11 +513,14 @@ fix.cmd api models --provider plusvibe
 fix.cmd api relay install
 fix.cmd api relay status
 fix.cmd api verify
+fix.cmd api restart
 fix.cmd api uninstall
 ```
 
-- Dynamic relay (`127.0.0.1:24181`) auto-detects live local SOCKS5/HTTP VPN upstreams and falls back to `direct` when no VPN client is running.
+- Dynamic relay (`127.0.0.1:24181`) auto-detects live local SOCKS5/HTTP VPN upstreams and falls back to `direct` when no VPN client is running. `api relay install` keeps a managed relay running and automatically replaces a legacy or foreign relay on the port; add `--restart` to force a restart of a running standalone relay.
+- `api restart` closes Antigravity politely, waits until `Antigravity` and `language_server` have exited, then reopens it through `launch-antigravity.cmd` with `AG_LS_PROXY` pointing at the relay. It asks for one UAC confirmation when `fix.cmd` is not elevated.
 - Vault writes (`config.json`) are atomic and always create `config.json.bak-YYYYmmdd-HHMMSS` backups; API keys are always masked in CLI and JSON output.
 - Interactive menu item `[11] API (BYOM)` exposes all actions from `fix.cmd`.
+- Full reference, architecture, troubleshooting and security notes: [docs/api.md](docs/api.md).
 
 A ClosedAI project. MIT © 2026 ClosedAI (spidozov).

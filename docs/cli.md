@@ -240,12 +240,29 @@ ClosedAI project. Telegram channel: [@closedai_news](https://t.me/closedai_news)
 
 ## API (BYOM) subcommands
 
-- `fix.cmd api status [--port N] [--json]` - Summary of `agy-byom`, gateway, providers, models, relay, `AG_LS_PROXY`, `server.proxyUrl`, and autostart.
-- `fix.cmd api start [--port N]` - Start gateway (`serve --supervise`) and dynamic relay if not running.
-- `fix.cmd api setup [--provider ID] [--key-env VAR] [--port N] [--no-restart]` - Bootstrap `agy-byom`, configure provider, install relay, run `sync-antigravity`, and verify.
-- `fix.cmd api providers list|add|remove|toggle` - Manage vault providers (keys masked in output; atomic writes with backups).
-- `fix.cmd api models [--provider ID] [--json]` - List configured models and reasoning efforts.
-- `fix.cmd api relay install|status|uninstall|run [--port N] [--json]` - Manage dynamic loopback proxy relay (`127.0.0.1:24181`).
-- `fix.cmd api verify [--port N] [--json]` - Verify gateway models, relay `CONNECT` tunnel to `oauth2.googleapis.com`, `AG_LS_PROXY`, and `server.proxyUrl`.
-- `fix.cmd api restart [--yes]` - Restart Antigravity via `launch-antigravity.cmd` using WMI Terminate.
-- `fix.cmd api uninstall [--purge] [--yes] [--port N]` - Stop relay, remove autostart and `AG_LS_PROXY`, clear `server.proxyUrl` (and optionally clear providers).
+Full guide: [api.md](api.md). The `api` section is self-contained (`fix_api.py`, `api_byom/`,
+`presets/`), uses stock `agy-byom` v1.6.0 and never patches Antigravity binaries for API routing.
+
+| Command | Description |
+|---|---|
+| `fix.cmd api status [--port N] [--json]` | Summary of `agy-byom` binary, vault, gateway (`127.0.0.1:24180`) and model count, providers, models, relay listener, current upstream (`direct` or `scheme://127.0.0.1:port`), `AG_LS_PROXY`, `server.proxyUrl`, autostart command and launcher presence. Never prints keys. |
+| `fix.cmd api start [--port N]` | Start the gateway (`agy-byom.exe serve --supervise`) if it is not answering and start the relay in the background if the port is not listening. Does not edit the vault, user environment or autostart. |
+| `fix.cmd api setup [--provider ID] [--key-env VAR] [--port N] [--no-restart]` | Bootstrap `agy-byom` through `npx` when missing, start the gateway, optionally add a provider preset (key from `--key-env` or hidden TTY prompt), fetch and normalize models, install the relay (replacing a foreign or outdated relay on the port), run `agy-byom sync-antigravity`, run `api verify` and offer an Antigravity restart in a TTY. Exit code equals the verify result. |
+| `fix.cmd api providers list [--json]` | List providers with masked keys, API dialect, base URL and model counts. |
+| `fix.cmd api providers add <id> [--name N] [--api A] [--base-url URL] [--auth A] [--key-env VAR]` | Add or replace a provider. Known preset ids load `presets/<id>.json`; other ids become custom providers. Key is required unless auth is `none`. |
+| `fix.cmd api providers remove <id>` / `toggle <id>` | Remove a provider or enable/disable it. Every change creates a `config.json.bak-YYYYmmdd-HHMMSS` backup, saves atomically and reloads the gateway (`POST /api/v1/reload`). |
+| `fix.cmd api models [--provider ID] [--json]` | List configured models: provider, id, display name, enabled, reasoning, thinking efforts, default level, context window, max output tokens. |
+| `fix.cmd api relay install [--port N] [--restart] [--json]` | Run autostart `HKCU\...\Run\agy-byom-relay` = `pythonw fix.py api relay run`, start the relay in the background if needed, keep an already running relay from this repository, or replace a foreign/legacy relay (for example the old `antigravity-byom` helper); `--restart` forces a restart. Writes `AG_LS_PROXY` (user environment + broadcast), `server.proxyUrl` (vault) and reloads the gateway. Reports `started`, `managed`, `restarted`, `env`, `gateway_proxy`, `reloaded`. |
+| `fix.cmd api relay status [--port N] [--json]` | Relay listening state, upstream, `AG_LS_PROXY`, `server.proxyUrl`, autostart command. |
+| `fix.cmd api relay uninstall [--port N] [--json]` | Stop the relay process, remove the Run value and `AG_LS_PROXY`, clear `server.proxyUrl`, reload the gateway. |
+| `fix.cmd api relay run [--port N]` | Run the relay in the foreground (used by the autostart entry; works under `pythonw` without `sys.stdout`). |
+| `fix.cmd api verify [--port N] [--json]` | Six checks: gateway alive, at least one gateway model, relay listening, real `CONNECT oauth2.googleapis.com:443` through the relay reaches an HTTP response (two attempts, 12 s timeout each), `AG_LS_PROXY` matches the relay URL, `server.proxyUrl` matches the relay URL. Exit 1 when any check fails. |
+| `fix.cmd api restart [--yes] [--port N]` | Restart Antigravity so the picker reloads: sends `CloseMainWindow()`, waits, stops leftover `Antigravity` and `language_server` processes, waits until they are gone, then launches `%APPDATA%\agy-byom\launch-antigravity.cmd` with `AG_LS_PROXY` set to the relay URL. Asks for one UAC confirmation when `fix.cmd` is not elevated; a declined prompt is reported as cancelled. Log: `%APPDATA%\agy-byom\antigravity-relaunch.log`. |
+| `fix.cmd api uninstall [--purge] [--yes] [--port N]` | Stop relay, remove autostart and `AG_LS_PROXY`, clear `server.proxyUrl`; `--purge` also clears providers in the vault after a backup (asks in a TTY unless `--yes`). Does not uninstall `agy-byom` itself. |
+
+Relay details: listens on `127.0.0.1:24181`; candidates are listening ports of known proxy
+clients, listening common VPN ports and listening v2rayN `LocalPort` values; SOCKS5 is probed
+before HTTP `CONNECT`; `direct` fallback when no VPN client is running; the cached upstream is
+re-validated every 8 seconds without a full process scan, and replaced immediately when it dies.
+State: `%APPDATA%\agy-byom\data\relay-state.json` (`pid`, `listen`, `runner`, `upstream`,
+`updated`); log: `%APPDATA%\agy-byom\logs\relay.log`.

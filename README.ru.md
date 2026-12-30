@@ -439,6 +439,10 @@ Python-скрипт читается и проверяется без деком
 antigravity-fix/
 ├─ fix.cmd                     запуск меню и команд из cmd.exe
 ├─ fix.py                      движок и CLI (Python 3.10+, только stdlib)
+├─ fix_api.py                  раздел API (BYOM): CLI и интерактивное меню
+├─ api_byom/                   автономные vault, пресеты, каталог, обёртка gateway и релей
+├─ presets/                    пресеты провайдеров (plusvibe, заглушка closedai, openai, ...)
+├─ tests/                      офлайн-тесты unittest (ядро и API)
 ├─ index.json                  индекс 55 блоков под сборку 44.9.1
 ├─ fix.config.json             создаётся локально, в git не входит
 ├─ tools/
@@ -464,6 +468,7 @@ antigravity-fix/
 
 - [docs/how-it-works.md](docs/how-it-works.md): алгоритм поиска, формат индекса, слияние диапазонов, protobuf-границы, rename-replace.
 - [docs/cli.md](docs/cli.md): все команды и опции с примерами, коды возврата, JSON-формат.
+- [docs/api.md](docs/api.md): руководство API (BYOM): архитектура, vault, провайдеры и модели, динамический релей, перезапуск Antigravity, диагностика и безопасность.
 - [docs/updating.md](docs/updating.md): что делать после обновления Antigravity, как добавить или удалить блок в `SPECS`.
 - [docs/faq.md](docs/faq.md): частые вопросы, сосуществование с другими патчерами, безопасность.
 - [docs/legal.md](docs/legal.md): лицензия, сторонние компоненты, ToS и соответствие законам, контакт для жалоб.
@@ -506,11 +511,14 @@ fix.cmd api models --provider plusvibe
 fix.cmd api relay install
 fix.cmd api relay status
 fix.cmd api verify
+fix.cmd api restart
 fix.cmd api uninstall
 ```
 
-- Динамический релей (`127.0.0.1:24181`) сам находит живой локальный SOCKS5/HTTP-прокси и переключается на `direct`, если VPN выключен.
+- Динамический релей (`127.0.0.1:24181`) сам находит живой локальный SOCKS5/HTTP-прокси и переключается на `direct`, если VPN выключен. `api relay install` не трогает уже запущенный управляемый релей и автоматически заменяет чужой или устаревший релей на порту; флаг `--restart` принудительно перезапускает автономный релей.
+- `api restart` вежливо закрывает Antigravity, ждёт выхода `Antigravity` и `language_server`, затем запускает его заново через `launch-antigravity.cmd` с `AG_LS_PROXY`, указывающим на релей. Без прав администратора запрашивается одно подтверждение UAC.
 - Запись в `config.json` атомарна и всегда создаёт бэкап `config.json.bak-YYYYmmdd-HHMMSS`; ключи API всегда маскируются в выводе.
 - В интерактивном меню пункт `[11] API (BYOM)` открывает те же действия.
+- Полный справочник, архитектура, диагностика и безопасность: [docs/api.md](docs/api.md).
 
 A ClosedAI project. MIT © 2026 ClosedAI (spidozov).

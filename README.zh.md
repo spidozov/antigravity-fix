@@ -440,6 +440,10 @@ Python 脚本无需反编译即可审计，不需要编译器，可在任何装�
 antigravity-fix/
 ├─ fix.cmd                     面向 cmd.exe 的启动器（菜单和命令）
 ├─ fix.py                      引擎和 CLI（Python 3.10+，仅标准库）
+├─ fix_api.py                  API (BYOM) 命令行与交互菜单
+├─ api_byom/                   独立的 vault、预设、目录、gateway 工具与中继
+├─ presets/                    提供商预设（plusvibe、closedai 占位、openai 等）
+├─ tests/                      离线 unittest 测试（核心与 API）
 ├─ index.json                  44.9.1 构建的 55 个文本块索引
 ├─ fix.config.json             本地生成，不纳入 git
 ├─ tools/
@@ -465,6 +469,7 @@ antigravity-fix/
 
 - [docs/how-it-works.md](docs/how-it-works.md)：查找算法、索引格式、区间合并、protobuf 边界、rename-replace。
 - [docs/cli.md](docs/cli.md)：全部命令和选项、示例、退出码、JSON 输出。
+- [docs/api.md](docs/api.md)：API (BYOM) 指南：架构、vault、提供商与模型、动态中继、重启辅助、排障与安全说明。
 - [docs/updating.md](docs/updating.md)：Antigravity 更新后的处理步骤，如何在 `SPECS` 中增删文本块。
 - [docs/faq.md](docs/faq.md)：常见问题、与其他补丁工具共存、安全说明。
 - [docs/legal.md](docs/legal.md)：许可证、第三方组件、服务条款与法律合规说明、投诉联系方式。
@@ -507,10 +512,13 @@ fix.cmd api models --provider plusvibe
 fix.cmd api relay install
 fix.cmd api relay status
 fix.cmd api verify
+fix.cmd api restart
 fix.cmd api uninstall
 ```
 
-- 动态中继 (`127.0.0.1:24181`) 自动探测本地活跃的 SOCKS5/HTTP 代理，未开启 VPN 时自动回退到 `direct`。
+- 动态中继 (`127.0.0.1:24181`) 自动探测本地活跃的 SOCKS5/HTTP 代理，未开启 VPN 时自动回退到 `direct`。`api relay install` 保留正在运行的受管中继，并自动替换端口上的旧版或外来中继；`--restart` 强制重启独立中继。
+- `api restart` 先温和关闭 Antigravity，等待 `Antigravity` 与 `language_server` 退出后，通过 `launch-antigravity.cmd` 重新启动，并将 `AG_LS_PROXY` 指向中继。非管理员运行时会请求一次 UAC 确认。
 - `config.json` 采用原子写入并自动生成 `config.json.bak-YYYYmmdd-HHMMSS` 备份；所有 API 密钥在输出中均脱敏显示。
+- 完整说明、架构、排障与安全注意事项：[docs/api.md](docs/api.md)。
 
 A ClosedAI project. MIT © 2026 ClosedAI (spidozov).

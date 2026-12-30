@@ -8,7 +8,7 @@ It replaces byte ranges of selected embedded text blocks in your local `language
 
 ### Does it need network access, VPN or an account?
 
-No. All operations are local file reads and writes. The tool never connects to the network.
+No, not for the `language_server.exe` cleanup: those operations are local file reads and writes and never connect to the network. The optional `api` (BYOM) section is different: when you configure and use it, it talks to the local `agy-byom` gateway (`127.0.0.1:24180`), to the provider endpoint you choose, and through the local relay when Google is reached. It does not send telemetry and does not contact any ClosedAI server.
 
 ### Is it related to region-unlock tools such as antigravity-bypass-russia?
 
@@ -117,11 +117,57 @@ No. It opens only the exe path, the index file and the backup folder files it cr
 
 ### Is it open source?
 
-Yes, MIT (Copyright (c) 2026 ClosedAI (spidozov)). All project code is in `fix.py`, `tools/make_index.py` and `tools/render_infographics.py`. The repository contains no Antigravity binaries. Bundled fonts and the design-v2 vendored JavaScript are covered by their own terms in [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
+Yes, MIT (Copyright (c) 2026 ClosedAI (spidozov)). All project code is in `fix.py`, `fix_api.py`, `api_byom/`, `tools/make_index.py`, `tools/render_infographics.py` and `tests/`. The repository contains no Antigravity binaries and no API keys. Bundled fonts and the design-v2 vendored JavaScript are covered by their own terms in [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
 
 ### Why is the exe not re-signed after patching?
 
 Modifying a signed binary invalidates its Authenticode signature. The utility does not re-sign anything and does not bypass code signing. Windows may show a warning from SmartScreen when launching patched software; if that matters for your setup, use `fix.cmd restore` to return the official signed binary.
+
+## API (BYOM)
+
+### Does the API section patch Antigravity binaries?
+
+No. It uses the stock `agy-byom` v1.6.0 gateway (`127.0.0.1:24180`), the standard Antigravity
+environment variables (`CLOUD_CODE_URL`, `GOOGLE_GEMINI_BASE_URL`, `AICODE_ENDPOINT_URL`,
+`GEMINI_API_KEY`, `SSL_CERT_FILE`) and the stock language server proxy variable `AG_LS_PROXY`.
+The `language_server.exe` text-block cleanup remains a separate feature.
+
+### Where are API keys stored?
+
+In `%APPDATA%\agy-byom\config.json`, in plain text, because that is how `agy-byom` stores provider
+credentials. `antigravity-fix` masks keys in `api status`, `api providers list` and every `--json`
+output, and never logs them. Backups (`config.json.bak-*`) contain the same keys; protect the
+folder with NTFS permissions and do not commit it.
+
+### Why is the model picker empty or showing "Error Loading Models"?
+
+Most often `AG_LS_PROXY` or `server.proxyUrl` points to a VPN port that is no longer listening
+(for example a closed v2rayN on `10809`). Run `fix.cmd api relay install` and then
+`fix.cmd api restart`. The relay on `127.0.0.1:24181` picks a live SOCKS5/HTTP VPN upstream or
+goes direct, so a closed or moved VPN client no longer breaks the picker.
+
+### Why a relay on port 24181 instead of using the VPN port directly?
+
+Hard-coding a VPN port breaks whenever the client is closed, restarted or picks another port.
+The relay listens on one stable loopback port and re-detects the live upstream dynamically
+(known proxy client processes, common VPN ports, v2rayN `LocalPort` values). The cached upstream
+is re-validated every 8 seconds without a full process scan, and a dead upstream is replaced
+immediately. State is in `%APPDATA%\agy-byom\data\relay-state.json`, log in
+`%APPDATA%\agy-byom\logs\relay.log`.
+
+### How do I reload the models in Antigravity?
+
+The picker reads the catalog at startup. After adding a provider, changing models or changing
+proxy settings run `fix.cmd api restart` (or `fix.cmd api restart --yes`). Antigravity runs
+elevated because of the `RUNASADMIN` compatibility flag, so `fix.cmd` asks for one UAC
+confirmation, closes the main window politely, waits for `Antigravity` and `language_server` to
+exit, then relaunches through `launch-antigravity.cmd`. Actions are logged to
+`%APPDATA%\agy-byom\antigravity-relaunch.log`.
+
+### Where is the full API documentation?
+
+See [api.md](api.md): architecture, command reference, provider presets and model normalization,
+relay internals, troubleshooting table and security notes.
 
 ## Legal and licensing
 
