@@ -12,7 +12,7 @@ No. All operations are local file reads and writes. The tool never connects to t
 
 ### Is it related to region-unlock tools such as antigravity-bypass-russia?
 
-They solve different problems. Region-unlock tools configure DNS relaying and patch client-side country checks. Antigravity Fix manages embedded prompt text blocks. They can be used together, see the coexistence section below.
+No. Those are independent projects with different technical and legal profiles: region-unlock tools configure DNS relaying and patch client-side country checks, while Antigravity Fix only manages embedded prompt text blocks in the local binary. Antigravity Fix does not configure DNS, VPN or proxies and is not affiliated with or endorsed by any such project. See the coexistence notes below; check the terms of any third-party tool before combining them.
 
 ### Why Python and not a compiled binary?
 
@@ -117,11 +117,28 @@ No. It opens only the exe path, the index file and the backup folder files it cr
 
 ### Is it open source?
 
-Yes, MIT. All code is in `fix.py`, `tools/make_index.py` and `tools/render_infographics.py`. The repository contains no Antigravity binaries.
+Yes, MIT (Copyright (c) 2026 ClosedAI (spidozov)). All project code is in `fix.py`, `tools/make_index.py` and `tools/render_infographics.py`. The repository contains no Antigravity binaries. Bundled fonts and the design-v2 vendored JavaScript are covered by their own terms in [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
 
 ### Why is the exe not re-signed after patching?
 
 Modifying a signed binary invalidates its Authenticode signature. The utility does not re-sign anything and does not bypass code signing. Windows may show a warning from SmartScreen when launching patched software; if that matters for your setup, use `fix.cmd restore` to return the official signed binary.
+
+## Legal and licensing
+
+### Is Antigravity Fix legal to use?
+
+The code is open source under MIT and the utility runs entirely locally. However, modifying a third-party application can breach its terms of service or license terms, and depending on your jurisdiction anti-circumvention laws (for example 17 U.S.C. § 1201 or local equivalents) may apply to changing or bypassing technical restrictions of protected software. The project is published for research, interoperability and compatibility purposes, does not unlock paid features, and does not distribute modified binaries. You use it at your own risk and are responsible for compliance with the terms of service and the laws of your jurisdiction. Full notice: [legal.md](legal.md).
+
+### What third-party components are bundled?
+
+- **Onest** font: SIL Open Font License 1.1, Copyright 2021 The Onest Project Authors; full text in `assets/fonts/OFL.txt`.
+- **ClosedAI Text** font: proprietary ClosedAI brand asset, not covered by MIT.
+- **design-v2 vendored JavaScript**: GSAP and its plugins under the GSAP Standard "No Charge" License, other libraries under MIT. Details: [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
+- Python standard library only; no third-party Python packages and no Google binaries are bundled.
+
+### Who do I contact about copyright or trademark issues?
+
+Open an issue in this repository or write to the project channel [@closedai_news](https://t.me/closedai_news). Formal GitHub DMCA notices are handled under GitHub's copyright policy; see [legal.md](legal.md).
 
 ---
 

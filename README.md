@@ -454,7 +454,9 @@ antigravity-fix/
 ├─ README.es.md                Spanish
 ├─ README.zh.md                Chinese
 ├─ CHANGELOG.md
-├─ LICENSE                     MIT
+├─ LICENSE                     MIT (Copyright (c) 2026 ClosedAI (spidozov))
+├─ THIRD_PARTY_NOTICES.md      fonts, vendored JS and trademark notices
+├─ docs/legal.md               legal notice: ToS, liability, takedown contact
 └─ .gitignore                  backups, logs and state are never committed
 ```
 
@@ -466,6 +468,8 @@ antigravity-fix/
 - [docs/cli.md](docs/cli.md): every command and option with examples, exit codes, JSON output.
 - [docs/updating.md](docs/updating.md): what to do after an Antigravity update, how to add or remove a block in `SPECS`.
 - [docs/faq.md](docs/faq.md): common questions, coexistence with other patchers, safety notes.
+- [docs/legal.md](docs/legal.md): license, third-party components, ToS and compliance notes, takedown contact.
+- [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md): fonts (Onest OFL 1.1, ClosedAI Text), design-v2 vendored libraries, trademarks.
 - [CHANGELOG.md](CHANGELOG.md): version history.
 
 ---
@@ -484,8 +488,9 @@ Telegram channel: [@closedai_news](https://t.me/closedai_news) · Bot: [@closed_
 
 ## License and disclaimer
 
-- Code is released under the **[MIT License](LICENSE)**.
+- Code is released under the **[MIT License](LICENSE)**, Copyright (c) 2026 ClosedAI (spidozov).
 - This project is not affiliated with or endorsed by Google. Google, Antigravity, Gemini and any other trademarks belong to their respective owners.
 - Antigravity binaries are not distributed in this repository. The utility modifies only the local copy on your machine.
-- The project is provided for research, debugging and compatibility purposes. You use it at your own risk and are responsible for complying with the service terms and the laws of your jurisdiction.
+- Third-party components (Onest font under SIL OFL 1.1, the proprietary ClosedAI Text brand font, and vendored JavaScript libraries in `design-v2/`) are listed in **[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)**. The full notice, including compliance and takedown contact, is in **[docs/legal.md](docs/legal.md)**.
+- The project is provided for research, debugging and compatibility purposes. Modifying third-party software may violate its terms of service or local law (including anti-circumvention rules); you use it at your own risk and are responsible for complying with the service terms and the laws of your jurisdiction.
 - The author is not liable for account restrictions, data loss, failures after updates or any other consequences. Keep backups before applying (the utility does this automatically).

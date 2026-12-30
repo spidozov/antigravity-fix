@@ -453,7 +453,9 @@ antigravity-fix/
 ├─ README.es.md                Español
 ├─ README.zh.md                中文
 ├─ CHANGELOG.md
-├─ LICENSE                     MIT
+├─ LICENSE                     MIT (Copyright (c) 2026 ClosedAI (spidozov))
+├─ THIRD_PARTY_NOTICES.md      fuentes, JS de terceros y marcas
+├─ docs/legal.md               aviso legal: ToS, responsabilidad, contacto para reclamaciones
 └─ .gitignore                  copias, logs y estado nunca se suben
 ```
 
@@ -465,6 +467,8 @@ antigravity-fix/
 - [docs/cli.md](docs/cli.md): todos los comandos y opciones con ejemplos, códigos de salida, salida JSON.
 - [docs/updating.md](docs/updating.md): qué hacer tras una actualización de Antigravity, cómo añadir o quitar un bloque en `SPECS`.
 - [docs/faq.md](docs/faq.md): preguntas frecuentes, convivencia con otros parcheadores, notas de seguridad.
+- [docs/legal.md](docs/legal.md): licencia, componentes de terceros, ToS y cumplimiento legal, contacto para reclamaciones.
+- [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md): fuentes (Onest OFL 1.1, ClosedAI Text), bibliotecas de design-v2, marcas registradas.
 - [CHANGELOG.md](CHANGELOG.md): historial de versiones.
 
 ---
@@ -483,8 +487,9 @@ Canal de Telegram: [@closedai_news](https://t.me/closedai_news) · Bot: [@closed
 
 ## Licencia y descargo de responsabilidad
 
-- El código se distribuye bajo la licencia **[MIT](LICENSE)**.
+- El código se distribuye bajo la licencia **[MIT](LICENSE)**, Copyright (c) 2026 ClosedAI (spidozov).
 - El proyecto no está afiliado a Google ni cuenta con su aprobación. Google, Antigravity, Gemini y cualquier otra marca pertenecen a sus respectivos propietarios.
 - En este repositorio no se distribuyen binarios de Antigravity. La utilidad modifica solo la copia local en tu equipo.
-- El proyecto se ofrece con fines de investigación, depuración y compatibilidad. Lo usas bajo tu propia responsabilidad y debes cumplir los términos del servicio y las leyes de tu jurisdicción.
+- Los componentes de terceros (la fuente Onest bajo SIL OFL 1.1, la fuente de marca propietaria ClosedAI Text y las bibliotecas JavaScript incluidas en `design-v2/`) se listan en **[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)**. El aviso legal completo, incluido el cumplimiento y el contacto para reclamaciones, está en **[docs/legal.md](docs/legal.md)**.
+- El proyecto se ofrece con fines de investigación, depuración y compatibilidad. Modificar software de terceros puede infringir sus términos de servicio o la legislación local (incluidas las normas sobre elusión de medidas tecnológicas); lo usas bajo tu propia responsabilidad y debes cumplir los términos de servicio y las leyes de tu jurisdicción.
 - El autor no se hace responsable de restricciones de cuenta, pérdida de datos, fallos tras actualizaciones u otras consecuencias. Guarda copias antes de aplicar (la utilidad lo hace automáticamente).

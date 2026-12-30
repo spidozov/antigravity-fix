@@ -453,7 +453,9 @@ antigravity-fix/
 ├─ README.es.md                Español
 ├─ README.zh.md                中文
 ├─ CHANGELOG.md
-├─ LICENSE                     MIT
+├─ LICENSE                     MIT (Copyright (c) 2026 ClosedAI (spidozov))
+├─ THIRD_PARTY_NOTICES.md      字体、第三方 JS 与商标声明
+├─ docs/legal.md               法律声明：服务条款、责任、投诉联系方式
 └─ .gitignore                  备份、日志和状态不会提交
 ```
 
@@ -465,6 +467,8 @@ antigravity-fix/
 - [docs/cli.md](docs/cli.md)：全部命令和选项、示例、退出码、JSON 输出。
 - [docs/updating.md](docs/updating.md)：Antigravity 更新后的处理步骤，如何在 `SPECS` 中增删文本块。
 - [docs/faq.md](docs/faq.md)：常见问题、与其他补丁工具共存、安全说明。
+- [docs/legal.md](docs/legal.md)：许可证、第三方组件、服务条款与法律合规说明、投诉联系方式。
+- [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)：字体（Onest OFL 1.1、ClosedAI Text）、design-v2 第三方库、商标声明。
 - [CHANGELOG.md](CHANGELOG.md)：版本历史。
 
 ---
@@ -483,8 +487,9 @@ Telegram 频道：[@closedai_news](https://t.me/closedai_news) · 机器人：[@
 
 ## 许可证与免责声明
 
-- 代码以 **[MIT 许可证](LICENSE)** 发布。
+- 代码以 **[MIT 许可证](LICENSE)** 发布，Copyright (c) 2026 ClosedAI (spidozov)。
 - 本项目与 Google 无关，也未获得 Google 认可。Google、Antigravity、Gemini 及其他商标归各自所有者所有。
 - 本仓库不分发 Antigravity 二进制文件。工具只修改你本机上的副本。
-- 本项目用于研究、调试和兼容性目的。使用风险由你自行承担，并请自行遵守服务条款和所在地区法律。
+- 第三方组件（SIL OFL 1.1 许可的 Onest 字体、ClosedAI 专有品牌字体 ClosedAI Text 以及 `design-v2/` 中的第三方 JavaScript 库）列于 **[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)**。完整法律声明（含合规说明与投诉联系方式）见 **[docs/legal.md](docs/legal.md)**。
+- 本项目用于研究、调试和兼容性目的。修改第三方软件可能违反其服务条款或当地法律（包括反规避条款）；使用风险由你自行承担，并请自行遵守服务条款和所在地区法律。
 - 作者不对账号限制、数据丢失、更新后的故障或其他后果负责。应用前请保留备份（工具会自动备份）。

@@ -2,6 +2,18 @@
 
 All notable changes to Antigravity Fix are documented here. The format follows Keep a Changelog.
 
+## [Unreleased]
+
+### Legal and documentation
+
+- Added `THIRD_PARTY_NOTICES.md`: bundled fonts (Onest under SIL OFL 1.1, proprietary ClosedAI Text), design-v2 vendored JavaScript (GSAP Standard License, MIT libraries), Python stdlib only, trademarks.
+- Added `assets/fonts/OFL.txt` (full SIL OFL 1.1 text for Onest) and `assets/fonts/README.md`.
+- Added `docs/legal.md`: license, no affiliation with Google, what the tool does and does not do, ToS and user responsibility, warranty and liability, copyright/DMCA contact.
+- Expanded "License and disclaimer" in README.md, README.ru.md, README.es.md and README.zh.md; added third-party notices and legal pages to the docs list and repository layout.
+- `LICENSE`: copyright line now reads `Copyright (c) 2026 ClosedAI (spidozov)`.
+- `docs/faq.md`: added Legal and licensing section; clarified that region-unlock projects are independent and not affiliated.
+- `design-v2`: cleaned personal local paths from README and template; documented the licenses of the fonts and vendored libraries used there.
+
 ## [2.0.0] - 2026-12-29
 
 First public release. ClosedAI project.

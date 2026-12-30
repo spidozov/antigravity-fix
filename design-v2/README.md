@@ -1,6 +1,6 @@
 # ClosedAI × MDViewer — Design Template v2 (`design-v2/`)
 
-Дубликат оригинального `D:\Projects\antigravity-fix\design\` (оригинал **не изменён**), обновлённый по глобальному скиллу **`liquid-glass-motion-design` v3.0** (`SKILL.md` + `REFERENCES.md`) и **43 / 43** скачанным репозиториям с `.git` в `D:\Projects\design-repos\`.
+Автономная копия шаблона из `design/` (оригинал **не изменён**), обновлённая по внутренним дизайн-гайдам ClosedAI (liquid-glass-motion v3.0) с опорой на изученные open-source библиотеки.
 
 ## Что улучшено (Before → After → Why)
 | Before (`design/template.html` / early `v2`) | After (`design-v2/template.html` v3.0) | Why |
@@ -17,9 +17,7 @@
 | Устаревшая подпись `38 репозиториев` / `8 cloned locally` | Актуально `43 / 43 cloned with .git & read from source`, `ζ=0.91–0.999`, `4 a11y`, пилюля `SKILL V3.0 · 2026` | Полная синхронизация со скиллом `v3.0` |
 
 ## Локальные зависимости
-- `./assets/fonts/fonts-inline.css` (`Onest` 400–700; `Bebas Neue Cyrillic` в этой системе **не используется**)
-- `./assets/fonts/closedai-inline.css` (`ClosedAI Text Bold Italic 1.004`, регистрирует семейство `'ClosedAI'`; используется для заголовков и подписи **`ClosedAI News`** в футере)
-- `./vendor/` (`gsap`, `ola`, и полный пакет из `D:\Projects\design-base\vendor\`)
-- Скилл v3.0: `C:\Users\DomPC\.gemini\config\skills\liquid-glass-motion-design\SKILL.md`
-- Полный справочник по всем 43 репозиториям: `C:\Users\DomPC\.gemini\config\skills\liquid-glass-motion-design\REFERENCES.md`
-- **43 / 43 исходников с `.git`**: `D:\Projects\design-repos\`
+- `./assets/fonts/fonts-inline.css` (`Onest` 400–700, SIL OFL 1.1; `Bebas Neue Cyrillic` в этой системе **не используется**)
+- `./assets/fonts/closedai-inline.css` (`ClosedAI Text Bold Italic 1.004`, проприетарный фирменный шрифт ClosedAI; используется для заголовков и подписи **`ClosedAI News`** в футере)
+- `./vendor/` (`gsap.min.js` и `ola.min.js` подключены в `template.html`; остальные файлы лежат для справки). Лицензии и копирайты: `../THIRD_PARTY_NOTICES.md`
+- Шрифты: лицензия Onest в `../assets/fonts/OFL.txt`
