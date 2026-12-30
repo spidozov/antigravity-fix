@@ -1,4 +1,4 @@
-# ClosedAI × MDViewer — Design Template v2 (`design-v2/`)
+# ClosedAI × MDViewer - Design Template v2 (`design-v2/`)
 
 Автономная копия шаблона из `design/` (оригинал **не изменён**), обновлённая по внутренним дизайн-гайдам ClosedAI (liquid-glass-motion v3.0) с опорой на изученные open-source библиотеки.
 
