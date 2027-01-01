@@ -1,8 +1,11 @@
+<!-- closedai-family -->
 <div align="center">
 
-<img src="assets/closedai-mark-colorful.png" width="64" alt="ClosedAI" />
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/docs/closedai-white.png"><img src="assets/docs/closedai-black.png" width="34" alt="ClosedAI"></picture>
 
 # Antigravity Fix
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/docs/closedai-title-dark.png"><img src="assets/docs/closedai-title-light.png" width="362" alt="Antigravity Fix"></picture>
 
 **ClosedAI · Puerta de enlace local para modelos**
 
@@ -13,6 +16,9 @@
 [Resumen](#resumen) · [Inicio rápido](#inicio-rápido) · [Arquitectura](#arquitectura) · [Diagnóstico](#diagnóstico) · [Legal](#información-legal)
 
 </div>
+
+<a href="#arquitectura"><img src="assets/docs/closedai-es-1.png" height="54" alt="Puerta de enlace y relé"></a>
+<a href="#diagnóstico"><img src="assets/docs/closedai-es-2.png" height="54" alt="Comprobar puertos"></a>
 
 ## Resumen
 
@@ -55,9 +61,18 @@ Define `OPENAI_API_KEY` de forma segura antes de empezar, o elimina `--key-env` 
 | Ver los modelos guardados | `fix.cmd api models --provider openai --json` | Lee la configuración. No solicita una generación al proveedor. |
 | Retirar la integración del relé | `fix.cmd api uninstall` | Conserva la puerta de enlace y los proveedores. |
 
-## Arquitectura
+### Conectar un servicio local que ya está en marcha
 
-<img src="assets/docs/es-architecture.png" height="46" alt="">
+Si tienes un servicio compatible con OpenAI que escucha en tu equipo y no requiere clave, sustituye la URL por la raíz de su API:
+
+```bat
+fix.cmd api providers add local --api openai-compatible --base-url http://127.0.0.1:1234/v1 --auth none
+fix.cmd api models --provider local --json
+```
+
+Guardar un proveedor no garantiza que el catálogo devuelva modelos. Comprueba el catálogo y la sincronización del editor por separado. Consulta los [ejemplos y campos de modelos](docs/api.md#provider-examples).
+
+## Arquitectura
 
 ```mermaid
 flowchart LR
@@ -98,8 +113,6 @@ Guardar la configuración no demuestra que la puerta de enlace la haya recargado
 
 ## Diagnóstico
 
-<img src="assets/docs/es-diagnostics.png" height="46" alt="">
-
 ```bat
 fix.cmd api status --json
 fix.cmd api verify --json
@@ -129,8 +142,12 @@ Ejecuta `fix.cmd api relay status --json`. Una conexión rechazada en ese puerto
 
 Código: [MIT](LICENSE), © 2026 ClosedAI (spidozov). Consulta el [aviso legal](docs/legal.md) y los [avisos de terceros](THIRD_PARTY_NOTICES.md). El proyecto no está afiliado a Google ni cuenta con su aprobación; las marcas pertenecen a sus titulares. No se distribuyen binarios de Antigravity. Cumple los términos y las leyes aplicables.
 
+---
+
 <div align="center">
 
-**Un proyecto de ClosedAI** · [Telegram](https://t.me/closedai_news) · [Bot](https://t.me/closed_aibot)
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/docs/closedai-white.png"><img src="assets/docs/closedai-black.png" width="25" alt="ClosedAI"></picture>
+
+<strong>ClosedAI</strong> · <a href="https://t.me/closedai_news">Noticias del proyecto</a> · <a href="https://t.me/closed_aibot">Bot de IA</a>
 
 </div>

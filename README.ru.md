@@ -1,8 +1,11 @@
+<!-- closedai-family -->
 <div align="center">
 
-<img src="assets/closedai-mark-colorful.png" width="64" alt="ClosedAI" />
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/docs/closedai-white.png"><img src="assets/docs/closedai-black.png" width="34" alt="ClosedAI"></picture>
 
 # Antigravity Fix
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/docs/closedai-title-dark.png"><img src="assets/docs/closedai-title-light.png" width="362" alt="Antigravity Fix"></picture>
 
 **ClosedAI · Локальный шлюз моделей**
 
@@ -13,6 +16,9 @@
 [Обзор](#обзор) · [Быстрый старт](#быстрый-старт) · [Архитектура](#архитектура) · [Диагностика](#диагностика) · [Правовая информация](#правовая-информация)
 
 </div>
+
+<a href="#архитектура"><img src="assets/docs/closedai-ru-1.png" height="54" alt="Шлюз и релей"></a>
+<a href="#диагностика"><img src="assets/docs/closedai-ru-2.png" height="54" alt="Проверка портов"></a>
 
 ## Обзор
 
@@ -60,9 +66,18 @@ fix.cmd api verify --json
 
 Чтобы посмотреть точный набор параметров установленной версии, вызовите `fix.cmd api --help` или `fix.cmd api setup --help`. Модельные записи и результаты проверки живого шлюза не взаимозаменяемы: пустой список в редакторе бывает и при корректном, уже сохранённом файле.
 
-## Архитектура
+### Подключить уже запущенный локальный сервис
 
-<img src="assets/docs/ru-architecture.png" height="46" alt="">
+Если на вашем компьютере работает OpenAI-совместимый API без ключа, подставьте его корневой URL вместо примера:
+
+```bat
+fix.cmd api providers add local --api openai-compatible --base-url http://127.0.0.1:1234/v1 --auth none
+fix.cmd api models --provider local --json
+```
+
+Команда сохраняет провайдера, но список моделей может остаться пустым. Отсутствие ответа от каталога и запоздалая синхронизация редактора проверяются отдельно. См. [примеры и поля моделей](docs/api.md#provider-examples).
+
+## Архитектура
 
 ```mermaid
 flowchart LR
@@ -106,8 +121,6 @@ flowchart TD
 
 ## Диагностика
 
-<img src="assets/docs/ru-diagnostics.png" height="46" alt="">
-
 ```bat
 fix.cmd api status --json
 fix.cmd api verify --json
@@ -139,8 +152,12 @@ fix.cmd api relay status --json
 
 Код: [MIT](LICENSE), © 2026 ClosedAI (spidozov). См. [правовое уведомление](docs/legal.md) и [сторонние компоненты](THIRD_PARTY_NOTICES.md). Проект не связан с Google и не одобрен ею; товарные знаки принадлежат их владельцам. Бинарники Antigravity не распространяются. Соблюдайте применимые условия и законы.
 
+---
+
 <div align="center">
 
-**Проект ClosedAI** · [Telegram](https://t.me/closedai_news) · [Бот](https://t.me/closed_aibot)
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/docs/closedai-white.png"><img src="assets/docs/closedai-black.png" width="25" alt="ClosedAI"></picture>
+
+<strong>ClosedAI</strong> · <a href="https://t.me/closedai_news">Новости проекта</a> · <a href="https://t.me/closed_aibot">ИИ-бот</a>
 
 </div>

@@ -1,8 +1,11 @@
+<!-- closedai-family -->
 <div align="center">
 
-<img src="assets/closedai-mark-colorful.png" width="64" alt="ClosedAI" />
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/docs/closedai-white.png"><img src="assets/docs/closedai-black.png" width="34" alt="ClosedAI"></picture>
 
 # Antigravity Fix
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/docs/closedai-title-dark.png"><img src="assets/docs/closedai-title-light.png" width="362" alt="Antigravity Fix"></picture>
 
 **ClosedAI · 本地模型网关工具**
 
@@ -13,6 +16,9 @@
 [概览](#概览) · [快速开始](#快速开始) · [架构](#架构) · [诊断](#诊断) · [法律说明](#法律说明)
 
 </div>
+
+<a href="#架构"><img src="assets/docs/closedai-zh-1.png" height="54" alt="网关与中继"></a>
+<a href="#诊断"><img src="assets/docs/closedai-zh-2.png" height="54" alt="检查本地端口"></a>
 
 ## 概览
 
@@ -55,9 +61,18 @@ fix.cmd api verify --json
 | 查看某一提供商的模型 | `fix.cmd api models --provider openai --json` | 读取已保存的条目，不向提供商发送生成请求。 |
 | 移除中继集成 | `fix.cmd api uninstall` | 保留网关和提供商配置。 |
 
-## 架构
+### 接入已经运行的本地服务
 
-<img src="assets/docs/zh-architecture.png" height="46" alt="">
+如果本机已有不需要密钥的 OpenAI 兼容服务，请用该服务的 API 根地址替换示例地址：
+
+```bat
+fix.cmd api providers add local --api openai-compatible --base-url http://127.0.0.1:1234/v1 --auth none
+fix.cmd api models --provider local --json
+```
+
+保存提供商不代表已发现模型。请分别检查服务目录返回的模型和编辑器的同步结果。详情见[提供商示例和模型字段](docs/api.md#provider-examples)。
+
+## 架构
 
 ```mermaid
 flowchart LR
@@ -98,8 +113,6 @@ flowchart TD
 
 ## 诊断
 
-<img src="assets/docs/zh-diagnostics.png" height="46" alt="">
-
 ```bat
 fix.cmd api status --json
 fix.cmd api verify --json
@@ -129,8 +142,12 @@ fix.cmd api relay status --json
 
 代码采用 [MIT](LICENSE) 许可证，© 2026 ClosedAI (spidozov)。详见[法律声明](docs/legal.md)和[第三方声明](THIRD_PARTY_NOTICES.md)。本项目与 Google 无关联，亦未获其认可；商标归各自所有者所有。仓库不分发 Antigravity 二进制文件。请遵守适用条款与法律。
 
+---
+
 <div align="center">
 
-**ClosedAI 项目** · [Telegram](https://t.me/closedai_news) · [机器人](https://t.me/closed_aibot)
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/docs/closedai-white.png"><img src="assets/docs/closedai-black.png" width="25" alt="ClosedAI"></picture>
+
+<strong>ClosedAI</strong> · <a href="https://t.me/closedai_news">项目动态</a> · <a href="https://t.me/closed_aibot">AI 机器人</a>
 
 </div>

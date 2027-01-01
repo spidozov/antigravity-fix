@@ -1,8 +1,11 @@
+<!-- closedai-family -->
 <div align="center">
 
-<img src="assets/closedai-mark-colorful.png" width="64" alt="ClosedAI" />
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/docs/closedai-white.png"><img src="assets/docs/closedai-black.png" width="34" alt="ClosedAI"></picture>
 
 # Antigravity Fix
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/docs/closedai-title-dark.png"><img src="assets/docs/closedai-title-light.png" width="362" alt="Antigravity Fix"></picture>
 
 **ClosedAI · Local model gateway toolkit**
 
@@ -13,6 +16,9 @@
 [Overview](#overview) · [Quick start](#quick-start) · [Architecture](#architecture) · [Diagnostics](#diagnostics) · [Legal](#legal)
 
 </div>
+
+<a href="#architecture"><img src="assets/docs/closedai-en-1.png" height="54" alt="Gateway and relay"></a>
+<a href="#diagnostics"><img src="assets/docs/closedai-en-2.png" height="54" alt="Check the ports"></a>
 
 ## Overview
 
@@ -60,9 +66,18 @@ Set `OPENAI_API_KEY` securely in the environment beforehand, or omit `--key-env`
 
 Run `fix.cmd api --help` or `fix.cmd api setup --help` to see the switches accepted by your checkout.
 
-## Architecture
+### Connect a local provider you already run
 
-<img src="assets/docs/en-architecture.png" height="46" alt="">
+For an OpenAI-compatible service on your own loopback interface that does not require a key, use its API root in place of the example address:
+
+```bat
+fix.cmd api providers add local --api openai-compatible --base-url http://127.0.0.1:1234/v1 --auth none
+fix.cmd api models --provider local --json
+```
+
+This saves a provider record, not a guarantee of discovery. An empty response from a model catalog and a failure to sync the editor are different problems. See the [provider examples and model fields](docs/api.md#provider-examples).
+
+## Architecture
 
 ```mermaid
 flowchart LR
@@ -103,8 +118,6 @@ Saving configuration alone does not prove a running gateway has reloaded it. The
 
 ## Diagnostics
 
-<img src="assets/docs/en-diagnostics.png" height="46" alt="">
-
 ```bat
 fix.cmd api status --json
 fix.cmd api verify --json
@@ -134,8 +147,12 @@ Start with `fix.cmd api relay status --json`. A refused connection to this local
 
 Code: [MIT](LICENSE), © 2026 ClosedAI (spidozov). See [legal notice](docs/legal.md) and [third-party notices](THIRD_PARTY_NOTICES.md). This project is not affiliated with or endorsed by Google; trademarks belong to their owners. No Antigravity binaries are distributed. Follow applicable terms and laws.
 
+---
+
 <div align="center">
 
-**A ClosedAI project** · [Telegram](https://t.me/closedai_news) · [Bot](https://t.me/closed_aibot)
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/docs/closedai-white.png"><img src="assets/docs/closedai-black.png" width="25" alt="ClosedAI"></picture>
+
+<strong>ClosedAI</strong> · <a href="https://t.me/closedai_news">Project news</a> · <a href="https://t.me/closed_aibot">AI bot</a>
 
 </div>
