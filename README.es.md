@@ -3,9 +3,7 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/docs/closedai-white.png"><img src="assets/docs/closedai-black.png" width="34" alt="ClosedAI"></picture>
 
-# Antigravity Fix
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/docs/closedai-title-dark.png"><img src="assets/docs/closedai-title-light.png" width="362" alt="Antigravity Fix"></picture>
+# <picture><source media="(prefers-color-scheme: dark)" srcset="assets/docs/closedai-title-dark.png"><img src="assets/docs/closedai-title-light.png" width="362" alt="Antigravity Fix"></picture>
 
 **ClosedAI · Puerta de enlace local para modelos**
 
