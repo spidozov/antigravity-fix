@@ -1396,10 +1396,13 @@ def _prepare(args):
 
 
 def main(argv=None):
-    setup_console()
-    ap = build_parser()
     if argv is None:
         argv = sys.argv[1:]
+    # The scheduled relay may run under pythonw with no standard streams.
+    # Keep normal console setup for every other invocation.
+    if not (sys.stdout is None and list(argv[:3]) == ["api", "relay", "run"]):
+        setup_console()
+    ap = build_parser()
     if not argv:
         if sys.stdout.isatty() and sys.stdin.isatty():
             return cmd_menu(ap)

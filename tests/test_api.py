@@ -303,6 +303,35 @@ class RelayTests(unittest.TestCase):
             self.assertEqual(rc2, 0)
             self.assertIn("relaunched", buf2.getvalue().lower())
 
+    @unittest.skipUnless(os.name == "nt", "requires Windows pythonw")
+    def test_pythonw_relay_run_starts_without_console(self):
+        pythonw = Path(sys.executable).with_name("pythonw.exe")
+        if not pythonw.is_file():
+            self.skipTest("pythonw.exe not available alongside interpreter")
+        with socket.socket() as probe:
+            probe.bind(("127.0.0.1", 0))
+            port = probe.getsockname()[1]
+        with tempfile.TemporaryDirectory() as td:
+            env = dict(os.environ, BYOM_VAULT=str(Path(td) / "config.json"),
+                       BYOM_DATA_DIR=td, PYTHONUTF8="1")
+            # Do not redirect standard streams: pythonw has no console.
+            proc = subprocess.Popen(
+                [str(pythonw), str(ROOT / "fix.py"), "api", "relay", "run", "--port", str(port)],
+                cwd=td, env=env,
+            )
+            try:
+                deadline = time.monotonic() + 8
+                while proc.poll() is None and time.monotonic() < deadline:
+                    if relay.is_listening(port=port, timeout=0.2):
+                        break
+                    time.sleep(0.1)
+                else:
+                    self.fail(f"pythonw relay did not listen; exit code: {proc.poll()}")
+            finally:
+                if proc.poll() is None:
+                    proc.terminate()
+                proc.wait(timeout=5)
+
     def test_fix_py_api_relay_run_starts_listening(self):
         # Regression: autostart and `api relay install/start` launch
         # `fix.py api relay run`; it must really bind the port, not crash.
