@@ -318,15 +318,20 @@ class RelayTests(unittest.TestCase):
             proc = subprocess.Popen(
                 [str(pythonw), str(ROOT / "fix.py"), "api", "relay", "run", "--port", str(port)],
                 cwd=td, env=env,
+                creationflags=subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP,
             )
             try:
                 deadline = time.monotonic() + 8
+                state_path = Path(td) / "data" / "relay-state.json"
                 while proc.poll() is None and time.monotonic() < deadline:
-                    if relay.is_listening(port=port, timeout=0.2):
+                    state = relay.read_state(state_path) or {}
+                    if state.get("pid") == proc.pid and relay.is_listening(port=port, timeout=0.2):
                         break
                     time.sleep(0.1)
                 else:
                     self.fail(f"pythonw relay did not listen; exit code: {proc.poll()}")
+                with self.assertRaises(subprocess.TimeoutExpired):
+                    proc.wait(timeout=0.5)
             finally:
                 if proc.poll() is None:
                     proc.terminate()
