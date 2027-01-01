@@ -88,7 +88,7 @@ fix.cmd api relay status --json
 
 ## Further reading
 
-- [API (BYOM) guide](docs/api.md) — configuration, lifecycle, security and troubleshooting.
+- [API (BYOM) guide](docs/api.md): configuration, lifecycle, security and troubleshooting.
 - [FAQ](docs/faq.md) · [Changelog](CHANGELOG.md)
 
 ## Legal
