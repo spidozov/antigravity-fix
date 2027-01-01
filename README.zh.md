@@ -8,7 +8,7 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-3b82f6?style=flat-square)](LICENSE) [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square)](#系统要求) [![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-0078D4?style=flat-square)](#系统要求)
 
-**语言：** [English](README.md) · [Русский](README.ru.md) · [Español](README.es.md) · 中文
+[Русский](README.ru.md) | [English](README.md) | [Español](README.es.md) | **中文**
 
 [概览](#概览) · [快速开始](#快速开始) · [架构](#架构) · [诊断](#诊断) · [法律说明](#法律说明)
 
@@ -30,8 +30,7 @@ Windows 工作流需要 Windows 10/11 和 Python 3.10+。如果配置过程需�
 
 ```bat
 fix.cmd api status --json
-fix.cmd api setup --no-restart
-fix.cmd api providers add openai --key-env OPENAI_API_KEY
+fix.cmd api setup --provider openai --key-env OPENAI_API_KEY --no-restart
 fix.cmd api models --provider openai
 fix.cmd api verify --json
 ```
@@ -45,10 +44,11 @@ fix.cmd api verify --json
 ```mermaid
 flowchart LR
     A[Antigravity] -->|模型目录| G[agy-byom :24180]
-    G --> P[提供商]
     A -->|代理流量| R[回环中继 :24181]
     G -->|server.proxyUrl| R
     R --> U[可用本地上游或直连]
+    U --> P[远端目标]
+    G -.->|未配置 relay| P
 ```
 
 网关和中继使用不同端口。包装工具的 `--port` 指定中继端口，网关端口保存在配置库中。各命令应使用一致的中继端口。中继不带身份验证，请仅绑定回环地址。

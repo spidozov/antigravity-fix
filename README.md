@@ -8,7 +8,7 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-3b82f6?style=flat-square)](LICENSE) [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square)](#requirements) [![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-0078D4?style=flat-square)](#requirements)
 
-**Language:** English · [Русский](README.ru.md) · [Español](README.es.md) · [中文](README.zh.md)
+[Русский](README.ru.md) | **English** | [Español](README.es.md) | [中文](README.zh.md)
 
 [Overview](#overview) · [Quick start](#quick-start) · [Architecture](#architecture) · [Diagnostics](#diagnostics) · [Legal](#legal)
 
@@ -30,8 +30,7 @@ From the repository directory in a Windows terminal:
 
 ```bat
 fix.cmd api status --json
-fix.cmd api setup --no-restart
-fix.cmd api providers add openai --key-env OPENAI_API_KEY
+fix.cmd api setup --provider openai --key-env OPENAI_API_KEY --no-restart
 fix.cmd api models --provider openai
 fix.cmd api verify --json
 ```
@@ -45,15 +44,16 @@ Set `OPENAI_API_KEY` securely in the environment beforehand, or omit `--key-env`
 ```mermaid
 flowchart LR
     A[Antigravity] -->|model catalog| G[agy-byom :24180]
-    G --> P[Configured provider]
     A -->|proxy traffic| R[Loopback relay :24181]
     G -->|server.proxyUrl| R
     R --> U[Available local upstream or direct]
+    U --> P[Remote destination]
+    G -.->|no relay configured| P
 ```
 
 The gateway and relay are different listeners. The wrapper's `--port` selects the relay port; the gateway port is stored in the vault. Keep the relay port consistent across commands. The relay is unauthenticated: keep it on loopback.
 
-### Process map · from intent to signal
+### From provider settings to the model picker
 
 ```mermaid
 flowchart TD

@@ -8,7 +8,7 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-3b82f6?style=flat-square)](LICENSE) [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square)](#requisitos) [![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-0078D4?style=flat-square)](#requisitos)
 
-**Idioma:** [English](README.md) · [Русский](README.ru.md) · Español · [中文](README.zh.md)
+[Русский](README.ru.md) | [English](README.md) | **Español** | [中文](README.zh.md)
 
 [Resumen](#resumen) · [Inicio rápido](#inicio-rápido) · [Arquitectura](#arquitectura) · [Diagnóstico](#diagnóstico) · [Legal](#información-legal)
 
@@ -30,8 +30,7 @@ Desde el directorio del repositorio en una terminal de Windows:
 
 ```bat
 fix.cmd api status --json
-fix.cmd api setup --no-restart
-fix.cmd api providers add openai --key-env OPENAI_API_KEY
+fix.cmd api setup --provider openai --key-env OPENAI_API_KEY --no-restart
 fix.cmd api models --provider openai
 fix.cmd api verify --json
 ```
@@ -45,10 +44,11 @@ Define `OPENAI_API_KEY` de forma segura antes de empezar, o elimina `--key-env` 
 ```mermaid
 flowchart LR
     A[Antigravity] -->|catálogo| G[agy-byom :24180]
-    G --> P[Proveedor]
     A -->|tráfico proxy| R[Relé loopback :24181]
     G -->|server.proxyUrl| R
     R --> U[Proxy local disponible o conexión directa]
+    U --> P[Destino remoto]
+    G -.->|sin relay configurado| P
 ```
 
 La puerta de enlace y el relé usan puertos distintos. `--port` en la herramienta selecciona el puerto del relé; el de la puerta de enlace se guarda en la bóveda. Mantén el mismo puerto del relé en todos los comandos. El relé no tiene autenticación: mantenlo en loopback.

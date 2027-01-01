@@ -22,10 +22,11 @@ Run commands from the repository directory. Setup can install `agy-byom` via `np
 ```mermaid
 flowchart LR
     A[Antigravity] -->|gateway URL| G[agy-byom :24180]
-    G -->|provider requests| P[Configured provider]
-    A -->|language server proxy| R[Loopback relay :24181]
-    G -->|server.proxyUrl| R
+    A -->|AG_LS_PROXY| R[Loopback relay :24181]
+    G -->|when server.proxyUrl points here| R
     R --> U[Detected local upstream or direct connection]
+    U --> P[Remote destination]
+    G -.->|no relay configured| P
 ```
 
 The gateway exposes the model catalog locally. The relay accepts proxy requests and selects an available local upstream or a direct connection. The two ports serve different roles: `--port` on the wrapper commands selects the **relay** port, while the gateway port comes from the vault (default 24180). Keep the relay port consistent across commands.
@@ -33,14 +34,13 @@ The gateway exposes the model catalog locally. The relay accepts proxy requests 
 ## Configure and inspect
 
 ```bat
-fix.cmd api setup --no-restart
-fix.cmd api providers add openai --key-env OPENAI_API_KEY
+fix.cmd api setup --provider openai --key-env OPENAI_API_KEY --no-restart
 fix.cmd api models --provider openai
 fix.cmd api verify
 fix.cmd api restart
 ```
 
-Set the named environment variable securely before adding a provider. In an interactive terminal, omitting `--key-env` prompts for hidden input when a key is required. `setup --provider ID --key-env VAR` also accepts a built-in preset. Custom providers can be added with `providers add ID --base-url URL --key-env VAR`; `--api` and `--auth` select compatible settings. Provider additions replace an existing entry with the same ID.
+Set the named environment variable before running setup, or omit `--key-env` in an interactive terminal to enter the key at the hidden prompt. Passing `--provider` starts with a built-in preset and saves it before setup calls `sync-antigravity`. For a custom endpoint, use `providers add ID --base-url URL --key-env VAR` first, then run `api setup --no-restart` to sync. Provider additions replace an existing entry with the same ID.
 
 | Operation | Effect |
 | --- | --- |
