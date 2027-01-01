@@ -18,11 +18,19 @@
 
 Antigravity Fix incluye un flujo API local (BYOM, modelos propios) para proveedores compatibles. La puerta de enlace estándar `agy-byom` sirve el catálogo en `127.0.0.1:24180`; un relé loopback independiente en `127.0.0.1:24181` maneja el tráfico proxy. El enrutamiento API no modifica los binarios de Antigravity.
 
-El repositorio también contiene un **flujo heredado de gestión de binarios locales**, separado de BYOM y dependiente de la versión de la aplicación. Tras una actualización no se garantiza la compatibilidad. Esta página se centra en la integración API estándar.
+El repositorio incluye también un flujo anterior para el archivo local `language_server.exe`. Depende de la versión de Antigravity y no es necesario para conectar modelos. El [historial](CHANGELOG.md) permite consultar los cambios del proyecto sin confundirlos con la versión instalada de Antigravity.
+
+| Si quieres… | Empieza aquí |
+|---|---|
+| Conectar un proveedor | [Configuración de BYOM](#inicio-rápido) |
+| Saber qué guarda e inicia `setup` | [Ciclo de la configuración](docs/api.md#configuration-lifecycle) |
+| Investigar por qué no responde el puerto `24181` después de iniciar sesión | [Arranque del relé en Windows](docs/api.md#windows-background-startup) |
 
 ## Requisitos
 
 Para el flujo de Windows se requieren Windows 10/11 y Python 3.10+. Node.js 18+ solo es necesario si la configuración instala `agy-byom` mediante `npx`. Ten disponibles un proveedor compatible y sus credenciales API. El acceso de red depende del proveedor.
+
+El repositorio, la instalación de Antigravity y la configuración de usuario están en directorios distintos. Si cambias la carpeta del repositorio, `%APPDATA%\agy-byom\config.json` no se borra, pero la entrada de inicio del relé puede seguir apuntando al `fix.py` anterior.
 
 ## Inicio rápido
 
@@ -36,6 +44,16 @@ fix.cmd api verify --json
 ```
 
 Define `OPENAI_API_KEY` de forma segura antes de empezar, o elimina `--key-env` para introducirla de forma oculta. La configuración puede cambiar ajustes locales y el inicio automático del relé. Después, `fix.cmd api restart` recarga la sesión de escritorio; revisa la confirmación antes de continuar. Consulta opciones y desinstalación en la [guía API](docs/api.md).
+
+### Qué cambia con cada comando
+
+| Situación | Comando | Efecto |
+|---|---|---|
+| Consultar el estado | `fix.cmd api status --json` | No cambia la configuración. Puede devolver `0` aunque falte un componente. |
+| Volver a iniciar los procesos | `fix.cmd api start` | Inicia la puerta de enlace y el relé si hace falta. No instala el inicio automático ni sincroniza modelos. |
+| Actualizar la lista tras guardar un proveedor | `fix.cmd api setup --no-restart` | Configura, sincroniza y verifica sin reiniciar el editor. |
+| Ver los modelos guardados | `fix.cmd api models --provider openai --json` | Lee la configuración. No solicita una generación al proveedor. |
+| Retirar la integración del relé | `fix.cmd api uninstall` | Conserva la puerta de enlace y los proveedores. |
 
 ## Arquitectura
 
@@ -66,6 +84,18 @@ flowchart TD
 
 Guardar la configuración no demuestra que la puerta de enlace la haya recargado. La bóveda y sus copias contienen credenciales: restringe el acceso y no las compartas ni las subas al repositorio.
 
+<details>
+<summary>Archivos que conviene consultar después de configurar</summary>
+
+| En `%APPDATA%\agy-byom` | Para qué sirve |
+|---|---|
+| `config.json`, `config.json.bak-*` | Comparar proveedores, modelos y ajustes de proxy. Ambos contienen credenciales. |
+| `data\relay-state.json` | Ver el PID y la ruta del script que ejecuta el relé. |
+| `logs\relay.log` | Consultar el inicio del relé y sus cambios de proxy local. |
+| `antigravity-relaunch.log` | Ver hasta dónde llegó el reinicio de la aplicación. |
+
+</details>
+
 ## Diagnóstico
 
 <img src="assets/docs/es-diagnostics.png" height="46" alt="">
@@ -85,6 +115,10 @@ fix.cmd api relay status --json
 | Verificación correcta | Pasaron las comprobaciones locales, no una prueba de autorización o generación del proveedor. |
 
 `api verify` devuelve 0 solo si pasan todas las comprobaciones; `api status` puede devolver 0 aunque falten componentes. Para regresión sin conexión: `python -m unittest discover -s tests -v`.
+
+### Si `127.0.0.1:24181` rechaza la conexión
+
+Ejecuta `fix.cmd api relay status --json`. Una conexión rechazada en ese puerto ocurre antes de comprobar un certificado remoto. Compara la ruta del script registrada con la carpeta actual del repositorio. Si el puerto escucha pero `relay_tunnel_ok` es `false`, consulta `relay_tunnel_detail`: puede indicar un tiempo de espera agotado o un error de TLS. Una respuesta HTTP confirma que hubo conexión, no que el proveedor haya aceptado las credenciales.
 
 ## Más información
 

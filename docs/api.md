@@ -171,3 +171,39 @@ For offline regression checks: `python -m unittest discover -s tests -v`.
 ## Removing integration
 
 `fix.cmd api uninstall` removes relay integration but leaves the gateway and providers. `--purge` additionally clears providers from the vault after making a backup; backups still contain credentials. Review and securely manage those files separately.
+
+## CLI contract
+
+All forms below follow `fix.cmd api`. Options belong to the indicated subcommand, not the `api` prefix. `N` is the relay port (default 24181), not the gateway port (default 24180).
+
+| Form | Result and exit status |
+| --- | --- |
+| `status [--port N] [--json]` | Local component report; 0 even when components are missing. |
+| `start [--port N]` | Ensures gateway and relay are listening; 0 if both start or are already available, otherwise 1. A listener alone does not prove relay ownership. |
+| `setup [--provider ID] [--key-env VAR] [--port N] [--no-restart]` | Installs missing gateway, optionally replaces a preset provider, installs relay integration, reloads, syncs and verifies. Normally returns verification status (0 or 1); unknown preset or missing required key returns 2, installation failure returns the installer status. |
+| `verify [--port N] [--json]` | 0 only when all checks pass, otherwise 1. JSON includes `ok` and individual check fields. |
+| `restart [--yes] [--port N]` | Windows desktop restart; 0 on relaunch or interactive cancellation, 1 on failure. `--yes` skips the terminal question, not UAC. The vault proxy URL takes precedence over the port fallback. |
+| `models [--provider ID] [--json]` | Lists persisted models, not the live gateway catalog; 0 for a list including an empty one, 1 on vault load failure. |
+| `providers list [--json]` | Lists providers with masked keys; 0 on success, 1 on vault load failure. |
+| `providers add ID [--name N] [--api A] [--base-url URL] [--auth A] [--key-env VAR]` | Adds or replaces a provider; 0 after save, 2 for invalid ID or missing required key. Catalog failure can produce an empty list or use curated models. `--name` applies to custom entries. |
+| `providers remove ID` / `providers toggle ID` | 0 after save, 1 if ID is absent. Reload is requested but its success is not the command's exit condition. |
+| `relay install [--port N] [--json] [--restart]` | Registers startup, starts or reuses the managed relay, sets proxy settings and requests reload. 0 if managed relay started, otherwise 1; inspect individual result fields for partial failures. |
+| `relay status [--port N] [--json]` | Reports listener, state and settings; 0 regardless of listener state. |
+| `relay uninstall [--port N] [--json]` | Removes startup and proxy integration and attempts to stop the relay; returns 0 after the operation returns. Inspect reported fields for partial failures. |
+| `relay run [--port N] [--json]` | Runs the foreground server, also used by startup. `--json` is accepted by the parser but does not change server output. Normal return is 0. |
+| `uninstall [--port N] [--purge] [--yes]` | Removes relay integration; optional purge clears providers with a backup. Returns 0 on normal completion, including cancelled purge. |
+
+Argparse reports invalid syntax with exit 2. File, validation and OS errors can also interrupt commands; the table describes explicit handler return paths. For purge, confirmation is requested only in a terminal unless `--yes` is supplied. Noninteractive purge does not prompt. The separate `login` parser accepts `--api-url`, `--timeout` and `--no-browser`; it contacts an external authorization service and is not part of local standard API setup.
+
+## Startup effects and safe rollback
+
+The external gateway's install and `sync-antigravity` manage desktop gateway settings. The historical configuration includes user variables `CLOUD_CODE_URL`, `GOOGLE_GEMINI_BASE_URL`, `AICODE_ENDPOINT_URL`, `GEMINI_API_KEY` and `SSL_CERT_FILE`. Inspect their actual values before changing them. The desktop reads its catalog and environment at startup; a gateway reload alone does not refresh an already running desktop. Restart first requests window closure, then stops remaining Antigravity and language server processes before relaunching. Save open work first. The per-user Run entry is `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\agy-byom-relay`; it points to this checkout's `fix.py api relay run`.
+
+1. Save work and inspect status and relay status. Securely retain the current vault and any needed backup outside the repository.
+2. Run `fix.cmd api uninstall` to remove relay integration without removing providers. Read `stopped`, `env_removed` and `autostart_removed`, then run `fix.cmd api relay status --json` to check the remaining listener and vault proxy setting. Uninstall clears the user `AG_LS_PROXY` and vault proxy setting rather than restoring previous values.
+3. Use `--purge` only if provider removal is intended. Backups still contain keys. To restore a previous provider list, stop relevant processes before restoring a trusted vault backup; review proxy settings before restarting.
+4. If retiring the gateway too, review its own uninstall procedure and restore only user environment values you know were changed. The wrapper does not uninstall the external gateway or restore its desktop settings automatically.
+
+## Source and offline checks
+
+The [CLI parser and dispatch](../fix_api.py#L808), [setup and verification](../fix_api.py#L447), [relay lifecycle](../api_byom/relay.py#L1066), [gateway bridge](../api_byom/tools.py), [vault](../api_byom/vault.py), [catalog](../api_byom/catalog.py), [presets](../api_byom/presets.py) and [path overrides](../api_byom/paths.py) are the implementation references. The [API tests](../tests/test_api.py) cover normalization, vault backups and masking, preset content, proxy protocol detection and caching, managed relay state, startup and restart handling, and CLI output. Run `python -m unittest discover -s tests -v` for the offline suite. Some tests start local listeners or subprocesses; review the suite before running on a shared machine.

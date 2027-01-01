@@ -18,11 +18,22 @@
 
 Antigravity Fix includes a local API (BYOM, bring your own model) workflow for compatible providers. The stock `agy-byom` gateway serves the model catalog on `127.0.0.1:24180`; a separate loopback relay on `127.0.0.1:24181` handles proxy traffic. API routing does not patch Antigravity binaries.
 
-The repository also contains a **legacy local binary-management workflow**. It is separate from BYOM and sensitive to application versions; compatibility is not guaranteed after updates. This landing page covers the standard API integration only.
+The repository also contains an older workflow for the local `language_server.exe`. It depends on the Antigravity build and is not required to connect models. See the [changelog](CHANGELOG.md) for what changed in Fix itself.
+
+### Find the part you need
+
+| Goal | Start here |
+|---|---|
+| Add a provider and inspect its models | [Connect a provider](#quick-start) |
+| Understand what setup writes and starts | [API configuration and lifecycle](docs/api.md#configuration-lifecycle) |
+| Diagnose a missing listener on `24181` after sign-in | [Windows relay startup](docs/api.md#windows-background-startup) |
+| Check a specific project version | [Changelog](CHANGELOG.md) |
 
 ## Requirements
 
 Windows 10/11 and Python 3.10+ for the Windows workflow. Node.js 18+ is needed if setup must install `agy-byom` through `npx`. Have a compatible provider and its API credentials available. Network access depends on your provider.
+
+The repository, the Antigravity installation and the user configuration directory are separate. Replacing the checkout does not delete `%APPDATA%\agy-byom\config.json`, but the relay's startup entry can still point to the old `fix.py` path. After updating Antigravity, check the local integration separately from the version of Fix.
 
 ## Quick start
 
@@ -36,6 +47,18 @@ fix.cmd api verify --json
 ```
 
 Set `OPENAI_API_KEY` securely in the environment beforehand, or omit `--key-env` for hidden interactive input. Setup can change local configuration and relay autostart. After configuration, `fix.cmd api restart` reloads the desktop session; review the prompt before proceeding. See the [API guide](docs/api.md) for options and removal.
+
+### Choose the command by what should change
+
+| Situation | Command | Effect |
+|---|---|---|
+| Inspect first | `fix.cmd api status --json` | Reports local state without changing configuration. It can return `0` with a missing component. |
+| The gateway is installed, but its processes are down | `fix.cmd api start` | Starts the required processes without installing autostart or syncing the model list. |
+| A provider is saved but the app needs an updated list | `fix.cmd api setup --no-restart` | Configures the integration, requests sync and verifies it without relaunching the editor. |
+| Inspect one provider's models | `fix.cmd api models --provider openai --json` | Reads saved model entries without requesting a completion. |
+| Remove relay integration | `fix.cmd api uninstall` | Removes relay settings without deleting providers or the gateway. |
+
+Run `fix.cmd api --help` or `fix.cmd api setup --help` to see the switches accepted by your checkout.
 
 ## Architecture
 
@@ -66,6 +89,18 @@ flowchart TD
 
 Saving configuration alone does not prove a running gateway has reloaded it. The vault and its backups contain credentials; restrict access and never commit or share them.
 
+<details>
+<summary>Files to inspect after setup</summary>
+
+| Under `%APPDATA%\agy-byom` | Why it matters |
+|---|---|
+| `config.json`, `config.json.bak-*` | Compare provider, model and proxy settings before and after a change. Both contain credentials. |
+| `data\relay-state.json` | Compare the running relay PID and script path with this checkout. |
+| `logs\relay.log` | Find when the listener started and when its upstream changed. |
+| `antigravity-relaunch.log` | Find which step of a desktop relaunch stopped. |
+
+</details>
+
 ## Diagnostics
 
 <img src="assets/docs/en-diagnostics.png" height="46" alt="">
@@ -85,6 +120,10 @@ fix.cmd api relay status --json
 | Verification passes | Local checks passed, not a provider completion or authorization test. |
 
 `api verify` returns 0 only when all wrapper checks pass; `api status` can return 0 even with missing components. For offline regression checks run `python -m unittest discover -s tests -v`.
+
+### When `127.0.0.1:24181` refuses the connection
+
+Start with `fix.cmd api relay status --json`. A refused connection to this local address occurs before any remote certificate can be checked. Compare the recorded runner path with the current checkout. If there is a listener but `relay_tunnel_ok` is `false`, read `relay_tunnel_detail` instead: the outbound probe may have timed out or failed during TLS. Receiving an HTTP response is connectivity evidence, not proof of provider authentication.
 
 ## Further reading
 

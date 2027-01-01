@@ -18,11 +18,19 @@
 
 Antigravity Fix 提供本地 API（BYOM，自带模型）集成，面向兼容的提供商。标准 `agy-byom` 网关在 `127.0.0.1:24180` 提供模型目录；独立的回环中继在 `127.0.0.1:24181` 处理代理流量。API 路由不会修改 Antigravity 二进制文件。
 
-仓库还包含独立于 BYOM 的**旧版本地二进制管理流程**。该流程依赖应用版本，更新后不保证兼容。本文仅介绍标准 API 集成。
+仓库还保留了针对本地 `language_server.exe` 的旧流程。它依赖 Antigravity 的具体版本，与接入模型无关。[更新日志](CHANGELOG.md)记录项目自身的变更，不等同于已安装的 Antigravity 版本。
+
+| 你想做什么 | 从这里开始 |
+|---|---|
+| 接入提供商并查看模型 | [配置 BYOM](#快速开始) |
+| 了解 `setup` 写入哪些文件、启动哪些进程 | [配置生命周期](docs/api.md#configuration-lifecycle) |
+| 排查登录 Windows 后 `24181` 端口无响应 | [Windows 中继自启动](docs/api.md#windows-background-startup) |
 
 ## 系统要求
 
 Windows 工作流需要 Windows 10/11 和 Python 3.10+。如果配置过程需要通过 `npx` 安装 `agy-byom`，还需要 Node.js 18+。请准备兼容的提供商及其 API 凭据。网络访问取决于提供商。
+
+仓库、Antigravity 安装目录和用户配置目录彼此独立。移动仓库不会删除 `%APPDATA%\agy-byom\config.json`，但中继自启动项可能仍指向原来的 `fix.py`。
 
 ## 快速开始
 
@@ -36,6 +44,16 @@ fix.cmd api verify --json
 ```
 
 请提前安全地设置 `OPENAI_API_KEY`，或省略 `--key-env` 以交互方式隐藏输入。配置可能更改本地设置及中继自启动。配置后可用 `fix.cmd api restart` 重新加载桌面会话，操作前请查看确认提示。选项和卸载方法见 [API 指南](docs/api.md)。
+
+### 各命令会改动什么
+
+| 场景 | 命令 | 效果 |
+|---|---|---|
+| 先查看本地状态 | `fix.cmd api status --json` | 不改动配置。即使组件缺失，也可能返回 `0`。 |
+| 网关已安装，进程未运行 | `fix.cmd api start` | 按需启动网关和中继，不设置自启动，也不同步模型。 |
+| 已保存提供商，应用需要更新列表 | `fix.cmd api setup --no-restart` | 配置集成、同步并检查，不重启编辑器。 |
+| 查看某一提供商的模型 | `fix.cmd api models --provider openai --json` | 读取已保存的条目，不向提供商发送生成请求。 |
+| 移除中继集成 | `fix.cmd api uninstall` | 保留网关和提供商配置。 |
 
 ## 架构
 
@@ -66,6 +84,18 @@ flowchart TD
 
 保存成功并不代表运行中的网关已加载配置。配置库及其备份包含凭据，请限制访问，不要提交或分享。
 
+<details>
+<summary>配置后可以查看哪些文件</summary>
+
+| `%APPDATA%\agy-byom` 中的文件 | 用途 |
+|---|---|
+| `config.json`、`config.json.bak-*` | 比较提供商、模型和代理设置。两者都包含凭据。 |
+| `data\relay-state.json` | 查看中继 PID 和启动脚本路径。 |
+| `logs\relay.log` | 查看中继何时启动、何时更换上游连接。 |
+| `antigravity-relaunch.log` | 确认应用重启停在哪一步。 |
+
+</details>
+
 ## 诊断
 
 <img src="assets/docs/zh-diagnostics.png" height="46" alt="">
@@ -85,6 +115,10 @@ fix.cmd api relay status --json
 | 验证通过 | 仅表示本地检查通过，不代表提供商授权或生成请求成功。 |
 
 只有全部检查通过时 `api verify` 才返回 0；即使组件缺失，`api status` 也可能返回 0。离线回归测试：`python -m unittest discover -s tests -v`。
+
+### `127.0.0.1:24181` 拒绝连接时
+
+先运行 `fix.cmd api relay status --json`。本地端口拒绝连接发生在检查远程证书之前。对照状态文件中的脚本路径和当前仓库路径。如果端口正在监听，但 `relay_tunnel_ok` 为 `false`，请查看 `relay_tunnel_detail`，区分连接超时和 TLS 错误。收到 HTTP 响应只能说明请求已到达，不能证明提供商接受了凭据。
 
 ## 更多资料
 
